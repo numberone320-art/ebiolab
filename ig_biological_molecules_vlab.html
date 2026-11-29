@@ -16,7 +16,7 @@ main{max-width:1180px;margin:0 auto;padding:16px}
 .esbody{padding:14px 18px}
 .estitle{color:var(--acc);font-weight:bold;font-size:17px;margin:2px 0 8px}
 .safety{border-left:4px solid var(--acc);background:#FFF4EA;padding:8px 12px;margin:10px 0;font-size:15px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card,.qs{min-width:0}.card{overflow-x:auto}@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
 .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
 .btn{display:inline-block;border:none;border-radius:8px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer;background:var(--acc);color:#fff;margin:4px 6px 4px 0}
 .btn:hover{background:var(--acc2)}
@@ -56,6 +56,12 @@ footer{padding:16px 20px;color:var(--mute);font-size:12.5px;text-align:center}
 .logbook div{border-bottom:1px dashed var(--line);padding:3px 0}
 .shake{animation:shk .1s linear 6}
 @keyframes shk{0%{transform:translateX(-4px) rotate(-3deg)}50%{transform:translateX(4px) rotate(3deg)}100%{transform:translateX(0)}}
+
+header:has(>.lab-home){display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lab-home{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:2px solid #0B2161;border-radius:8px;background:#fff;color:#0B2161;font-family:"Segoe UI",Calibri,"PingFang SC",sans-serif;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.lab-home:hover{background:#F0FDFA}
+.lab-home:focus-visible{outline:3px solid #F59E0B;outline-offset:3px}
+@media print{.lab-home{display:none!important}}
 </style></head>
 <body>
 <header>
@@ -64,6 +70,8 @@ footer{padding:16px 20px;color:var(--mute);font-size:12.5px;text-align:center}
     <p>Cambridge IGCSE Biology 0610 · Chapter 4 · works offline · Eko Febriadi</p>
   </div>
   <span class="pill">0610 · Ch 4</span>
+
+<a class="lab-home" href="./" aria-label="Back to eBioLab home">← Home</a>
 </header>
 <main>
 
@@ -157,7 +165,8 @@ const SAMPLES=[
  {id:'U',name:'Tube U (unknown)',content:[],liq:'#F8FAFC',desc:'unknown'}
 ];
 const COMBOS=[['starch','sugar'],['starch','protein'],['sugar','protein'],['fat','sugar'],['starch','fat'],['protein','fat']];
-function rollUnknown(){SAMPLES[4].content=COMBOS[Math.floor(Math.random()*COMBOS.length)].slice();
+function rollUnknown(){if(window.clearUnknownMarks)window.clearUnknownMarks();
+ SAMPLES[4].content=COMBOS[Math.floor(Math.random()*COMBOS.length)].slice();
  document.getElementById('unkFb').textContent='';
  ['u-starch','u-sugar','u-protein','u-fat'].forEach(i=>document.getElementById(i).checked=false);
  log('🎲 New unknown food in tube U. Run the four tests!');}
@@ -351,12 +360,13 @@ document.getElementById('unkCheck').onclick=()=>{
 };
 document.getElementById('newUnknown').onclick=rollUnknown;
 document.getElementById('resetBtn').onclick=()=>{
+ if(window.clearUnknownMarks)window.clearUnknownMarks();
  Object.values(tubes).forEach(t=>{
   t.stage=[];t.heated=false;t.inBath=false;
   t.el.style.left=t.homeX+'px';t.el.style.top=t.homeY+'px';t.el.style.zIndex=1;
   setLiquid(t.s.id,t.s.liq,55);
  });
- say('Fresh tubes ready. Click a reagent to begin.');
+ say('Fresh tubes ready. Unknown-food results cleared. Click a reagent to begin.');
  log('↺ Fresh tubes prepared.');
 };
 document.querySelectorAll('.linkbtn[data-r]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.r).classList.toggle('on'));
@@ -404,6 +414,14 @@ const MARKS={},ANS={};
 try{const s=JSON.parse(localStorage.getItem(LK_PFX+'state')||'{}');if(s.marks)Object.assign(MARKS,s.marks);if(s.ans)Object.assign(ANS,s.ans)}catch(e){}
 function save(){try{localStorage.setItem(LK_PFX+'state',JSON.stringify({marks:MARKS,ans:ANS}))}catch(e){}}
 window.award=function(sec,got,max){const m=MARKS[sec]||(MARKS[sec]={got:0,max:max});m.got=Math.max(m.got,got);m.max=max;renderResults();save()};
+window.clearUnknownMarks=function(){
+ delete MARKS['Running the four food tests on the unknown'];
+ delete MARKS['Identifying the unknown food'];
+ document.querySelectorAll('#logbook div').forEach(d=>{if((d.textContent||'').includes('tube U'))d.remove()});
+ ['u-starch','u-sugar','u-protein','u-fat'].forEach(id=>{const box=document.getElementById(id);if(box)box.checked=false});
+ const fb=document.getElementById('unkFb');if(fb){fb.textContent='';fb.className='fb'}
+ save();renderResults();
+};
 /* shuffle question + option order once per student (skipped if answers already stored) */
 let QUIZ=null;
 try{QUIZ=JSON.parse(localStorage.getItem(LK_PFX+'quiz')||'null')}catch(e){}

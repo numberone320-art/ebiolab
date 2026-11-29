@@ -63,6 +63,12 @@ footer{padding:16px 20px;color:var(--mute);font-size:12.5px;text-align:center}
 .featchip{display:inline-block;background:#fff;border:1.5px solid var(--acc);color:var(--acc2);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;margin:3px;cursor:pointer;font-family:"Segoe UI",sans-serif}
 .featchip.on{background:var(--acc);color:#fff}
 .rulerwrap{position:relative;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+
+header:has(>.lab-home){display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lab-home{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:2px solid #0B2161;border-radius:8px;background:#fff;color:#0B2161;font-family:"Segoe UI",Calibri,"PingFang SC",sans-serif;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.lab-home:hover{background:#F0FDFA}
+.lab-home:focus-visible{outline:3px solid #F59E0B;outline-offset:3px}
+@media print{.lab-home{display:none!important}}
 </style></head>
 <body>
 <header>
@@ -71,6 +77,8 @@ footer{padding:16px 20px;color:var(--mute);font-size:12.5px;text-align:center}
     <p>Cambridge IGCSE Biology 0610 · Chapter 1 · works offline · Eko Febriadi</p>
   </div>
   <span class="pill">0610 · Ch 1</span>
+
+<a class="lab-home" href="./" aria-label="Back to eBioLab home">← Home</a>
 </header>
 <main>
 

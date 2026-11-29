@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#163f37"><title>Variation and selection · eBioLab</title><style>:root{--pine:#163f37;--ink:#193832;--muted:#4c635c;--paper:#f7f8f1;--lime:#d3e89a;--line:#cbd5c8;--fine:#dfe5da;--wash:#eef3e7;--white:#fffefa;--rust:#a34626;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",Arial,sans-serif}.wrap{width:min(1096px,calc(100% - 52px));margin-inline:auto}
+header,footer{background:var(--pine);color:#f6f9eb}.bar,.tools,.brand,.sectionhead,.actions,.viewhead,.tabs,#check{display:flex;align-items:center}.bar{justify-content:space-between;min-height:64px;gap:20px}.brand{gap:10px;color:white;font:bold 23px/1 Arial;text-decoration:none;letter-spacing:-1px}.brand svg{width:33px;height:33px}.tools{gap:17px;font-size:14px}.tools a{color:inherit;text-decoration:none}.tools button{background:transparent;color:white;border:1px solid #6d8c7e;border-radius:99px;padding:4px 11px}.tools button[aria-pressed=true]{background:var(--lime);color:var(--pine)}
+button,select,input,textarea{font:inherit}button,summary,select{cursor:pointer}button,a,input,select,textarea,summary{touch-action:manipulation}button{color:var(--pine);border:1px solid #a2b4a6;background:var(--white);padding:9px 15px;border-radius:8px;font-weight:650}button:hover,summary:hover{filter:brightness(.96)}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ce773b;outline-offset:3px}button:disabled{opacity:.5;cursor:default}.skip{position:absolute;top:-80px;left:8px;padding:10px;background:white;color:var(--pine);z-index:4}.skip:focus{top:6px}
+.intro{padding:34px 0 21px}.kicker,.viewhead,.count{font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}.kicker{color:#56705b}.kicker span{padding:0 7px;color:#8a9e86}h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,"Times New Roman",serif;color:var(--pine);font-weight:400;line-height:1.12}h1{font-size:clamp(36px,5.3vw,63px);letter-spacing:-.045em;margin:7px 0 9px}h2{font-size:clamp(27px,3.4vw,39px);letter-spacing:-.035em}h3{font-size:18px;line-height:1.28}.intro p,.bench-head p,.controls p,.notebook>p,.source p,.reflect p{color:var(--muted)}.tabs{gap:8px;flex-wrap:wrap;margin:0 0 21px}.tabs button{background:var(--paper);font-size:14px;border-radius:50px;padding:8px 16px}.tabs button[aria-current=true]{background:var(--pine);border-color:var(--pine);color:white}
+.workspace,.notebook{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3.5vw,34px)}.bench-head h2,.sectionhead h2{margin:6px 0 7px}.station{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(240px,1fr);gap:clamp(18px,3vw,38px);margin-top:22px}.view{background:#eaf0e3;border:1px solid #c4d0be;border-radius:13px;overflow:hidden;display:flex;flex-direction:column}.viewhead{padding:11px 15px;justify-content:space-between;gap:10px;letter-spacing:.08em;color:#334f42;background:#e1ead9;border-bottom:1px solid #c4d0be;font-size:10px}.sim{font-size:9px;letter-spacing:.08em;display:flex;align-items:center;gap:6px}.sim i{background:#4c7750;width:7px;height:7px;border-radius:50%}#scene{flex:1;display:grid;align-items:center;min-height:170px;background-image:radial-gradient(#b6c6ad 1px,transparent 1px);background-size:15px 15px}#scene svg,#chart svg{width:100%;height:auto;display:block}.legend{padding:10px 15px;border-top:1px solid #c4d0be;font-size:13px;background:#f2f5ec;color:#465d49}.controls{align-self:center}.controls>p{font-size:14px;margin:6px 0 11px}.field{display:block;margin:9px 0}.field span{display:block;font-size:13px;font-weight:700;margin-bottom:3px}select,input,textarea{background:white;border:1px solid #98ac9f;border-radius:6px;padding:8px 10px;color:var(--ink);max-width:100%;min-width:0}.field select{width:100%}.primary,.dark{background:var(--pine);color:white;border-color:var(--pine)}.primary{padding:11px 18px;width:100%;margin:6px 0 1px}.minor{font-size:12px!important;color:var(--muted)}.controls .minor{margin:4px 0 0}
+.reading{margin-top:19px;background:var(--wash);border-left:4px solid #8aa46b;padding:15px 18px;border-radius:6px}.reading label,.reflect label{display:block;font-weight:650}.reading form{margin-top:8px;gap:8px;flex-wrap:wrap}.reading input{width:120px}.reading select{width:auto}.reading form span{max-width:100%}.reading button{font-size:14px}#feedback:not(:empty),.status:not(:empty){margin-top:8px;color:var(--pine);font-size:14px}#feedback.error{color:#8a3e25}.notebook{margin:18px 0}.sectionhead{justify-content:space-between;gap:10px}.count{white-space:nowrap;background:var(--wash);border-radius:30px;padding:6px 12px;letter-spacing:.04em}.notebook>p{font-size:14px}.empty{padding:20px;border:1px dashed #b6c6b7;margin:13px 0;color:var(--muted);border-radius:8px}.tablewrap{overflow:auto;margin:15px 0}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}td,th{border-bottom:1px solid var(--fine);padding:8px 10px}th{color:var(--pine);background:var(--wash);font-size:12px}.reflect{margin:15px 0}.reflect textarea{width:100%;margin:6px 0;resize:vertical}summary{color:var(--pine);font-size:14px;font-weight:700}.reflect p{font-size:14px;margin-top:6px}.actions{gap:9px;flex-wrap:wrap}.actions button{font-size:13px}.source{font-size:12px;margin:16px 0 26px}.source strong{font-size:13px}.source p{margin-top:3px}footer{font-size:12px;padding:21px 0}footer span{margin:0 7px;color:var(--lime)}.zh{display:block;font-size:.91em;font-weight:normal;letter-spacing:0;color:inherit;opacity:.94}.zh[hidden],[hidden]{display:none!important}.chartbox{max-width:590px;margin:16px auto}.chartbox h3{font-size:15px}body{overflow-wrap:break-word}html{scroll-padding-top:12px}
+@media(max-width:730px){.wrap{width:calc(100% - 24px)}.bar{min-height:56px;gap:8px}.tools{gap:10px;font-size:12px}.station{grid-template-columns:1fr}.intro{padding-top:23px}.workspace,.notebook{padding:17px}.bench-head p,.intro p{font-size:15px}.tabs{gap:5px}.tabs button{font-size:13px;padding:7px 10px}.controls{align-self:stretch}.sectionhead{align-items:flex-start}.viewhead{padding:8px 12px}.tabs{margin-bottom:14px}.legend{font-size:12px}.brand{font-size:20px}.brand svg{width:28px}.source{padding:0 3px}.count{font-size:10px}.actions .minor{width:100%}.reading{padding:12px}}
+@media print{body,.notebook,.workspace{background:white;color:black}.wrap{width:100%}header,.tabs,.tools,.controls,.reading,.actions,.status,.skip,.intro p,.reflect details,.source,footer,button{display:none!important}.workspace,.notebook{border:0;padding:0}.intro{padding:0 0 10px}h1{font-size:28px}h2{font-size:22px}.station{display:block;margin:8px 0}.view{max-width:450px}.intro .kicker:before{content:"eBioLab · Eko Febriadi · "}.tablewrap{overflow:visible}.chartbox{max-width:430px;break-inside:avoid}.reflect textarea{display:none}.printnote{white-space:pre-wrap}.view,.chartbox,tr{break-inside:avoid}thead{display:table-header-group}}
+@media screen{.printnote{display:none}}
+.punnett{max-width:280px;margin:12px 0}.punnett caption{text-align:left;font-size:13px;font-weight:700;margin-bottom:4px}.punnett th,.punnett td{text-align:center}.tools button{min-height:32px}
+.backscene{display:inline-block;margin-top:7px;color:var(--pine);font-size:13px}.chartbox .meanbars{margin:8px 0;display:grid;gap:8px}.meanrow{display:grid;align-items:center;grid-template-columns:minmax(115px,1fr) 1.5fr 42px;gap:8px;font-size:12px}.meantrack{display:block;height:11px;background:#eef2e8;border-radius:3px}.meantrack i{display:block;min-height:11px;background:#608963;border-radius:3px}.meanrow strong{text-align:right}
+</style></head>
+<body><a class="skip" href="#bench">Skip to investigation</a>
+<header><div class="wrap bar"><a class="brand" href="index.html" aria-label="eBioLab, all labs"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#d4e995"/><path d="M14 7h8m-6 0v9L9 27q-1 2 2 2h14q3 0 2-2l-7-11V7m-8 17h12" stroke="#183f36" stroke-width="2" fill="none" stroke-linecap="round"/></svg>eBioLab</a><div class="tools"><a href="index.html">← Home</a><button id="lang" aria-pressed="false">中文提示</button><a href="#notebook">Lab notebook ↓</a></div></div></header>
+<main class="wrap"><section class="intro"><div class="kicker">IGCSE BIOLOGY <span> / </span> TOPIC 18</div><h1>Variation and selection</h1><p id="intro"></p></section>
+<nav class="tabs" id="tabs" aria-label="Investigations"></nav>
+<section id="bench" class="workspace"><div class="bench-head"><div class="kicker" id="ref"></div><h2 id="activity"></h2><p id="question"></p></div>
+<div class="station"><div class="view"><div class="viewhead"><span id="viewname"></span><span class="sim"><i></i> SIMULATION</span></div><div id="scene"></div><p class="legend" id="legend"></p></div>
+<div class="controls"><h3>Set up the investigation</h3><p id="method"></p><div id="settings"></div><button class="primary" id="run"></button><p class="minor" id="runhint"></p></div></div>
+<div id="reading" class="reading" hidden><div><div class="kicker">Observation</div><label id="prompt" for="answer"></label></div><form id="check"><span id="answerfield"></span><button class="dark" type="submit">Check &amp; record</button></form><a class="backscene" href="#scene">View specimen ↑</a><p id="feedback" role="status"></p></div>
+<p id="status" class="status" role="status"></p>
+</section>
+<section class="notebook" id="notebook"><div class="sectionhead"><div><div class="kicker">Your evidence</div><h2>Lab notebook</h2></div><span id="counter" class="count"></span></div><div id="extra"></div><p id="plan"></p><div id="results"></div><div id="chart"></div>
+<div class="reflect"><label for="notes" id="reflection"></label><textarea id="notes" rows="3" placeholder="Use measurements from your notebook to support your answer."></textarea><details id="guide"><summary>Discuss your findings</summary><p id="discussion"></p></details></div>
+<div class="actions"><button id="csv">Download data (.csv)</button><button id="print">Print lab report</button><button id="fresh">Start fresh</button><span id="saved" class="minor"></span></div></section>
+<aside class="source"><strong>Teaching references</strong><p id="source"></p></aside></main>
+<footer><div class="wrap">eBioLab <span>·</span> Eko Febriadi <span>·</span> Cambridge IGCSE Biology 0610</div></footer><noscript>Enable JavaScript to use this virtual lab.</noscript>
+<script>"use strict";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+})[c]);
+const pick = (rng, a) => a[Math.floor(rng() * a.length)];
+const integer = (rng, lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
+const sample = (rng, n, p) => Array.from({
+  length: n
+}, () => rng() < p).filter(Boolean).length;
+const shuffle = (rng, a) => {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = integer(rng, 0, i);
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+};
+const round = n => Math.round(n * 10) / 10;
+function randomStream(seed) {
+  let x = seed >>> 0;
+  return () => {
+    x = Math.imul(x, 1664525) + 1013904223 >>> 0;
+    return x / 4294967296;
+  };
+}
+const ink = "#214d40",
+  green = "#527e51",
+  lime = "#c4d98c",
+  gold = "#eac16e",
+  rust = "#a75a3d",
+  dark = "#394c40";
+const txt = (x, y, s, size = 14, anchor = "start", color = ink, bold = false) => '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" fill="' + color + '" font-family="Arial,sans-serif" font-size="' + size + '" font-weight="' + (bold ? '700' : '500') + '">' + esc(s) + '</text>';
+const line = (x1, y1, x2, y2, color = ink, width = 1.5, dash = "") => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + color + '" stroke-width="' + width + '" ' + (dash ? 'stroke-dasharray="' + dash + '"' : '') + '/>';
+const rect = (x, y, w, h, fill, r = 0, stroke = "none") => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + fill + '" stroke="' + stroke + '"/>';
+const ellipse = (x, y, rx, ry, fill, stroke = "none", sw = 1) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+const path = (d, fill = "none", stroke = "none", sw = 1) => '<path d="' + d + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/>';
+const group = (x, y, content, scale = 1) => '<g transform="translate(' + x + ' ' + y + ') scale(' + scale + ')">' + content + '</g>';
+const svg = (body, desc, w = 540, h = 285) => '<svg role="img" aria-label="' + esc(desc) + '" viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+const card = (x, y, w, h) => rect(x, y, w, h, "#fffdf3", 10, "#a6bba6");
+function marker(x, y, label) {
+  return ellipse(x, y, 9, 9, "#f6d68c", ink, 1.5) + txt(x, y + 4, label, 12, "middle", ink, true);
+}
+function polyline(points, color, width = 3) {
+  return path(points.map(([x, y], i) => (i ? 'L' : 'M') + x + ' ' + y).join(' '), 'none', color, width);
+}
+function columns(title, labels, nums, unit, histogram = false) {
+  const W = 600,
+    H = 225,
+    L = 48,
+    R = 13,
+    T = 18,
+    B = 60,
+    plotW = W - L - R,
+    plotH = H - T - B;
+  const max = Math.max(1, ...nums),
+    raw = max / 4,
+    power = 10 ** Math.floor(Math.log10(raw)),
+    step = [1, 2, 2.5, 5, 10].find(x => x * power >= raw) * power,
+    top = Math.ceil(max / step) * step;
+  let b = '';
+  for (let y = 0; y < top + step / 100; y += step) {
+    const pos = T + plotH - y / top * plotH;
+    b += line(L, pos, W - R, pos, '#ccd8c9', 1) + txt(L - 6, pos + 4, round(y), 11, 'end');
+  }
+  const slot = plotW / Math.max(1, labels.length);
+  labels.forEach((label, i) => {
+    const h = nums[i] / top * plotH,
+      barWidth = slot * (histogram ? 1 : .62),
+      cx = L + slot * (i + .5);
+    b += rect(cx - barWidth / 2, T + plotH - h, barWidth, h, '#668f66', histogram ? 0 : 2, '#355d49');
+    const parts = String(label).split(' ');
+    let lines = [''];
+    for (const p of parts) {
+      const last = lines.length - 1;
+      if ((lines[last] + ' ' + p).length > Math.max(8, slot / 6.6) && lines[last]) lines.push(p);else lines[last] += (lines[last] ? ' ' : '') + p;
+    }
+    lines.forEach((s, j) => b += txt(cx, T + plotH + 15 + j * 12, s, 10, 'middle'));
+  });
+  b += line(L, T + plotH, W - R, T + plotH, ink);
+  return '<div class="chartbox"><h3>' + esc(title) + '</h3><small>' + esc(unit) + '</small>' + svg(b, labels.map((s, i) => s + ' ' + nums[i]).join(', '), W, H) + '</div>';
+}
+const field = (label, opts) => ({
+  label,
+  opts
+});
+
+const barks = ['Pale bark', 'Dark bark', 'Mixed background'];
+function moth(x, y, fill, scale = 1) {
+  return group(x, y, path('M0 1 Q-6 -10 -17 -7 L-12 4 L-5 5 L0 2 L5 5 L12 4 L17 -7 Q7 -9 0 1Z', fill, '#534c40', 1) + path('M0 -4 L0 5 M-1 -3 L-3 -6 M1 -3 L3 -6', 'none', '#413f36', 1.4), scale);
+}
+const chapter = {
+  num: 18,
+  title: 'Variation and selection',
+  intro: 'Measure continuous variation and investigate how a change in habitat alters survival across generations.',
+  cn: '测量连续变异，研究环境改变如何影响不同性状个体的生存和繁殖。',
+  acts: [{
+    id: 'length',
+    tab: 'Measure variation',
+    title: 'Measure a sample, build a histogram',
+    question: 'How much do middle-finger lengths vary in a simulated class?',
+    qcn: '一个模拟班级中，学生中指长度的分布是怎样的？',
+    ref: '18.1.2, 4–5',
+    book: 'Chapter 17, Experimental Skills 17.1',
+    view: 'Measuring bench · left middle finger',
+    method: 'The basal crease is aligned with zero. Read from the crease to the fingertip, to the nearest 0.1 cm. Draw a fresh simulated individual for each measurement.',
+    mcn: '指根横纹对准 0 刻度，读到指尖，精确到 0.1 cm。每次抽取一个新的模拟个体。',
+    fields: [],
+    run: 'Draw a new individual',
+    legend: 'The vertical guide projects the fingertip onto the scale. Each small division represents 1 mm.',
+    plan: 'Measure at least ten individuals. Continue to 30 for a larger sample. Compare the frequency in each 0.5 cm class.',
+    pcn: '至少测量十个个体，可扩展到三十个；组距为 0.5 cm。',
+    reflect: 'Describe the shape and modal class of your distribution. What could a larger sample change?',
+    rcn: '描述分布的形状和众数组。扩大样本可能带来什么变化？',
+    guide: 'Use adjoining histogram bars for a continuous measurement grouped into equal intervals. The tallest bar identifies a modal class. Equal tallest bars give a tie. Sample size affects precision. A real measurement would also depend on consistent landmarks and ruler placement.',
+    cols: ['Length (cm)'],
+    graph: {
+      hist: true
+    },
+    model(v, r) {
+      const n = Math.max(6, Math.min(9.9, round(7.95 + ([...Array(6)].reduce(a => a + r(), 0) - 3) * .98))),
+        x = 49 + 44 * n;
+      let art = rect(38, 180, 459, 55, '#f9e6aa', 3, '#947d44') + path('M10 99 L49 103 Q100 89 157 95 L' + (x - 49) + ' 93 Q' + (x - 12) + ' 90 ' + x + ' 117 Q' + x + ' 144 ' + (x - 36) + ' 146 L161 152 Q108 157 51 150 L10 160Z', '#eab991', '#925e46', 2) + path('M50 106 Q44 120 50 147 M147 103 Q140 116 147 133 M151 105 Q147 117 150 124', 'none', '#b28168', 2) + path('M' + (x - 45) + ' 101 Q' + (x - 12) + ' 94 ' + (x - 7) + ' 117 Q' + (x - 8) + ' 131 ' + (x - 28) + ' 132 Q' + (x - 49) + ' 132 ' + (x - 45) + ' 101Z', '#f3d5bd', '#b28770');
+      for (let i = 0; i <= 100; i++) {
+        let u = 49 + 4.4 * i;
+        art += line(u, 181, u, 181 + (i % 10 === 0 ? 20 : i % 5 === 0 ? 13 : 7), '#6e673c', i % 10 === 0 ? 1.5 : .8);
+        if (i % 10 === 0) art += txt(u, 220, i / 10, 13, 'middle');
+      }
+      art += line(x, 116, x, 181, rust, 1.7, '4 3') + line(49, 144, 49, 181, ink, 1.3, '4 3') + txt(49, 65, 'Basal crease', 13) + line(83, 72, 51, 103, '#7e8266') + txt(x - 7, 65, 'Fingertip', 13, 'end') + line(x - 18, 70, x, 108, '#7e8266') + txt(270, 260, 'Scale / cm', 14, 'middle');
+      return {
+        art,
+        desc: 'Fingertip falls on millimetre division ' + Math.round(n * 10) + ' from zero.',
+        ask: 'What is this individual’s finger length in centimetres?',
+        cn: '这名模拟个体的中指长度是多少厘米？',
+        unit: 'cm',
+        answer: n,
+        hint: 'Each numbered interval is 1 cm. Count the smaller divisions beyond the last whole centimetre.',
+        cells: [n.toFixed(1)]
+      };
+    }
+  }, {
+    id: 'selection',
+    tab: 'Natural selection',
+    title: 'Watch selection change a population',
+    question: 'How does bark colour affect the frequency of two inherited moth colour forms?',
+    qcn: '树皮颜色如何影响两种可遗传蛾体色的频率？',
+    ref: '18.3.1, 4',
+    book: 'Chapter 17, section 17.2',
+    adapt: true,
+    view: 'Woodland census · colour forms',
+    method: 'Begin with 20 pale and 20 dark moths. Birds are more likely to catch visible moths. Survivors contribute offspring of their colour in this simplified inheritance model. Each generation starts with 40.',
+    mcn: '初始为浅色、深色蛾各 20 只。显眼者更易被捕食。本简化模型中，后代与亲本体色相同，每代共 40 只。',
+    fields: [field('Tree surface', barks), field('Observe generation', ['1', '3', '6'])],
+    run: 'Follow the population',
+    legend: 'The two symbols identify inherited colour forms. Bars give the number of living offspring at each census.',
+    plan: 'Compare identical generation numbers on pale and dark bark. Repeat each combination to see the effect of chance.',
+    pcn: '比较相同世代在深、浅树皮上的结果。重复实验，观察随机差异。',
+    reflect: 'Use a change in frequency to explain selection. Which simplification could affect your conclusion?',
+    rcn: '用频率变化解释自然选择，并指出模型的一项简化。',
+    guide: 'When camouflage improves survival, more individuals of that inherited form can reproduce. Populations change across generations. Real moth offspring inherit alleles from both parents and predator behaviour also varies.',
+    cols: ['Bark', 'Generation', 'Pale offspring', 'Dark offspring', 'Dark (%)'],
+    model(v, r) {
+      const chances = [[.88, .42], [.42, .88], [.7, .7]][v[0]],
+        gen = [1, 3, 6][v[1]];
+      let n = 20,
+        previous = 20;
+      for (let g = 0; g < gen; g++) {
+        previous = n;
+        let d = sample(r, n, chances[1]),
+          p = sample(r, 40 - n, chances[0]);
+        if (d + p > 0) n = sample(r, 40, d / (d + p));
+      }
+      const bark = ['#bcb69e', '#776b59', '#a19d87'][v[0]];
+      let art = rect(30, 34, 146, 211, bark, 14, '#685f52');
+      for (let i = 0; i < 12; i++) {
+        let x = 36 + 11 * i;
+        art += path('M' + x + ' 39 q-8 25 1 45 t-2 52 t3 61 t-2 39', 'none', '#716951', 1);
+      }
+      art += moth(98, 98, '#e5decb', 1.8) + moth(98, 176, '#574e43', 1.8) + txt(204, 56, 'Population census', 17, 'start', ink, true);
+      [[0, 20], ...(gen > 1 ? [[gen - 1, previous]] : []), [gen, n]].forEach(([g, d], i) => {
+        let y = 88 + i * 50;
+        art += txt(204, y, 'Generation ' + g + '   ·   ' + (40 - d) + ' pale / ' + d + ' dark', 13) + rect(204, y + 7, 282, 11, '#d8d1b8', 4, '#a09880') + rect(204, y + 7, 282 * d / 40, 11, '#5c5347', 3);
+      });
+      art += txt(270, 270, 'All populations begin with the same two colour forms.', 13, 'middle');
+      return {
+        art,
+        desc: 'Generation ' + gen + ' has ' + n + ' dark and ' + (40 - n) + ' pale moths.',
+        ask: 'What percentage of the final population is dark?',
+        cn: '最后一代中，深色蛾的百分比是多少？',
+        unit: '%',
+        answer: 100 * n / 40,
+        hint: 'Use dark offspring in the final generation ÷ 40 × 100.',
+        cells: [barks[v[0]], gen, 40 - n, n, 100 * n / 40]
+      };
+    }
+  }]
+};
+
+const key = 'ebiolab.0610.v1.topic' + chapter.num;
+let state = {
+    tab: 0,
+    acts: {}
+  },
+  canSave = true;
+try {
+  const old = JSON.parse(localStorage.getItem(key));
+  if (old && typeof old.acts === 'object' && old.acts) state = old;
+} catch {}
+let chinese = false;
+try {
+  chinese = localStorage.getItem('igcse_zh') !== '0';
+} catch {
+  chinese = true;
+}
+let active = Number.isInteger(state.tab) && chapter.acts[state.tab] ? state.tab : 0,
+  exhibit;
+function bi(en, cn) {
+  return esc(en) + (cn && chinese ? '<span lang="zh-Hans" class="zh">' + esc(cn) + '</span>' : '');
+}
+function experiment() {
+  return chapter.acts[active];
+}
+function book() {
+  const a = experiment();
+  if (!state.acts[a.id]) state.acts[a.id] = {
+    rows: [],
+    notes: '',
+    v: a.fields.map(() => 0),
+    pending: null
+  };
+  return state.acts[a.id];
+}
+function persist() {
+  state.tab = active;
+  try {
+    localStorage.setItem(key, JSON.stringify(state));
+    canSave = true;
+  } catch {
+    canSave = false;
+  }
+  $('saved').textContent = canSave ? 'Saved on this device.' : 'Session only. Download or print to keep your work.';
+}
+function preview() {
+  const a = experiment(),
+    b = book(),
+    pending = b.pending;
+  exhibit = a.model(b.v, randomStream(pending ? pending.seed : 314159));
+  $('scene').innerHTML = svg(exhibit.art, exhibit.desc);
+  $('legend').textContent = exhibit.legend || a.legend;
+  $('viewname').textContent = a.view + ' · ' + (pending ? 'Observation' : 'Preview');
+  $('reading').hidden = !pending;
+  if (!pending) return;
+  $('prompt').innerHTML = bi(exhibit.ask, exhibit.cn);
+  const choices = exhibit.choices;
+  $('answerfield').innerHTML = choices ? '<select id="answer" required><option value="">Choose an answer</option>' + choices.map((s, i) => '<option value="' + i + '">' + esc(s) + '</option>').join('') + '</select>' : '<input id="answer" aria-describedby="unit" type="number" inputmode="decimal" step="any" required> <span id="unit">' + esc(exhibit.unit || '') + '</span>';
+}
+function render(keepFocus = false) {
+  const a = experiment(),
+    b = book();
+  $('lang').setAttribute('aria-pressed', String(chinese));
+  $('intro').innerHTML = bi(chapter.intro, chapter.cn);
+  $('tabs').innerHTML = chapter.acts.map((x, i) => '<button type="button" data-tab="' + i + '" aria-current="' + (active === i) + '">' + esc(x.tab) + '</button>').join('');
+  $('ref').textContent = 'Investigation ' + (active + 1) + ' / ' + chapter.acts.length + '   ·   0610 ' + a.ref;
+  $('activity').textContent = a.title;
+  $('question').innerHTML = bi(a.question, a.qcn);
+  $('method').innerHTML = bi(a.method, a.mcn);
+  $('settings').innerHTML = a.fields.map((f, i) => '<label class="field"><span>' + esc(f.label) + '</span><select data-field="' + i + '">' + f.opts.map((v, j) => '<option value="' + j + '" ' + (b.v[i] === j ? 'selected' : '') + '>' + esc(v) + '</option>').join('') + '</select></label>').join('');
+  $('run').textContent = a.run;
+  $('run').disabled = !!b.pending;
+  $('runhint').textContent = b.pending ? 'Record this observation, or change the setup to start again.' : 'The preview shows how to read the model.';
+  $('plan').innerHTML = bi(a.plan, a.pcn);
+  $('reflection').innerHTML = bi(a.reflect, a.rcn);
+  $('notes').value = b.notes || '';
+  $('discussion').textContent = a.guide;
+  $('source').textContent = 'Cambridge IGCSE Biology 0610 (2026–2028), section ' + a.ref + '. Jones & Jones, Biology for Cambridge IGCSE, ' + a.book + '. ' + (a.adapt ? 'Original simulation linked to the chapter content.' : 'Virtual adaptation with original diagrams and simulated observations.');
+  $('feedback').textContent = '';
+  $('status').textContent = '';
+  $('guide').open = false;
+  preview();
+  results();
+  persist();
+  if (keepFocus) $('tabs').querySelector('[aria-current=true]').focus();
+}
+function results() {
+  const a = experiment(),
+    b = book(),
+    rows = b.rows;
+  $('counter').textContent = rows.length + ' ' + (rows.length === 1 ? 'record' : 'records');
+  $('csv').disabled = !rows.length;
+  $('results').innerHTML = rows.length ? '<div class="tablewrap"><table><thead><tr><th scope="col">Trial</th>' + a.cols.map(c => '<th scope="col">' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' + rows.map((r, i) => '<tr><th scope="row">' + (i + 1) + '</th>' + r.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' : '<p class="empty">Run the investigation and record an observation to start your table.</p>';
+  $('extra').innerHTML = a.id === 'cross' && rows.length ? punnett(rows[rows.length - 1][0].split(' × ')) : '';
+  $('fresh').disabled = !rows.length && !b.notes && !b.pending;
+  let chart = '';
+  if (rows.length && a.graph) {
+    if (a.graph.hist) {
+      const edges = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5],
+        values = rows.map(r => Number(r[0])),
+        counts = edges.map(x => values.filter(v => v >= x && v < x + .5).length);
+      chart = columns('Distribution of measured lengths', edges.map(x => x.toFixed(1) + '–' + (x + .4).toFixed(1)), counts, 'Frequency (individuals) · Finger length (cm), measured to 0.1 cm', true) + '<p class="minor">Sample mean = ' + (values.reduce((x, y) => x + y, 0) / values.length).toFixed(2) + ' cm.</p>';
+    } else {
+      const g = a.graph,
+        groups = new Map();
+      rows.forEach(r => {
+        const k = (Array.isArray(g.group) ? g.group : [g.group]).map(i => r[i]).join(' / ');
+        groups.set(k, [...(groups.get(k) || []), Number(r[g.y])]);
+      });
+      const means = [...groups].map(([label, values]) => [label, round(values.reduce((x, y) => x + y, 0) / values.length)]);
+      const peak = Math.max(1, ...means.map(pair => pair[1]));
+      chart = '<div class="chartbox"><h3>' + esc(g.title) + '</h3><small>' + esc(g.unit) + '</small><div class="meanbars">' + means.map(([label, value]) => '<div class="meanrow"><span>' + esc(label) + '</span><span aria-hidden="true" class="meantrack"><i style="width:' + value / peak * 100 + '%"></i></span><strong>' + esc(value) + '</strong></div>').join('') + '</div></div>';
+    }
+  }
+  $('chart').innerHTML = chart;
+}
+$('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-tab]');
+  if (btn) {
+    active = Number(btn.dataset.tab);
+    render(true);
+  }
+});
+$('settings').addEventListener('change', e => {
+  if (!e.target.matches('select')) return;
+  const i = Number(e.target.dataset.field);
+  book().v[i] = Number(e.target.value);
+  book().pending = null;
+  render();
+  $('settings').querySelector('[data-field="' + i + '"]').focus();
+});
+$('lang').addEventListener('click', () => {
+  chinese = !chinese;
+  try {
+    localStorage.setItem('igcse_zh', chinese ? '1' : '0');
+  } catch {}
+  render();
+});
+$('run').addEventListener('click', () => {
+  book().pending = {
+    seed: Math.floor(Math.random() * 4294967296)
+  };
+  render();
+  $('answer').focus();
+});
+$('check').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!book().pending) return;
+  const raw = $('answer').value;
+  if (raw === '') return;
+  if (Math.abs(Number(raw) - exhibit.answer) > (exhibit.tol ?? 0.00001)) {
+    $('feedback').className = 'error';
+    $('feedback').textContent = exhibit.hint;
+    $('answer').focus();
+    return;
+  }
+  const cells = exhibit.cells;
+  book().rows.push(cells);
+  book().pending = null;
+  persist();
+  $('reading').hidden = true;
+  $('run').disabled = false;
+  $('runhint').textContent = 'Repeat this setup or change one variable.';
+  $('viewname').textContent = experiment().view + ' · Recorded';
+  $('status').textContent = 'Recorded trial ' + book().rows.length + '. ' + (exhibit.after || 'Your result is in the notebook.');
+  results();
+  $('run').focus();
+});
+$('notes').addEventListener('input', e => {
+  book().notes = e.target.value;
+  $('fresh').disabled = !book().rows.length && !book().notes && !book().pending;
+  persist();
+});
+$('csv').addEventListener('click', () => {
+  const a = experiment();
+  const lines = [['Trial', ...a.cols], ...book().rows.map((r, i) => [i + 1, ...r])];
+  const csv = '\ufeff' + lines.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], {
+    type: 'text/csv;charset=utf-8'
+  }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'ebiolab-' + chapter.num + '-' + a.id + '.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+});
+$('fresh').addEventListener('click', () => {
+  if (window.confirm('Clear the observations and notes for this investigation on this device? Download or print them first if you need a copy.')) {
+    delete state.acts[experiment().id];
+    render();
+    $('run').focus();
+  }
+});
+function printNote() {
+  let note = document.querySelector('.printnote');
+  if (!note) {
+    note = document.createElement('p');
+    note.className = 'printnote';
+    $('notes').after(note);
+  }
+  note.textContent = book().notes || '—';
+}
+window.addEventListener('beforeprint', printNote);
+$('print').addEventListener('click', () => {
+  printNote();
+  window.print();
+});
+render();
+</script><!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "08817fe8aec448028e493de985994bad"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</body></html>

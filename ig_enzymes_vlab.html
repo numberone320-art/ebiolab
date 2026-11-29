@@ -19,8 +19,16 @@ canvas{width:100%;max-width:100%;background:#fff;border:1px solid var(--line);bo
 .note{font-size:12.5px;color:var(--mute)}.tag{display:inline-block;background:#FEF3C7;color:var(--amber);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}
 .timer{font:700 28px/1 ui-monospace,monospace;background:#0B2161;color:#fff;display:inline-block;padding:6px 12px;border-radius:8px}
 footer{text-align:center;color:var(--mute);font-size:12px;padding:16px}
+
+header:has(>.lab-home){display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lab-home{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:2px solid #0B2161;border-radius:8px;background:#fff;color:#0B2161;font-family:"Segoe UI",Calibri,"PingFang SC",sans-serif;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.lab-home:hover{background:#F0FDFA}
+.lab-home:focus-visible{outline:3px solid #F59E0B;outline-offset:3px}
+@media print{.lab-home{display:none!important}}
 </style></head><body>
-<header><h1>Enzyme Virtual Lab 酶虚拟实验</h1><p>Cambridge IGCSE Biology 0610 · Chapter 5 · Experimental skills 5.1 and 5.2 · works offline</p></header>
+<header><h1>Enzyme Virtual Lab 酶虚拟实验</h1><p>Cambridge IGCSE Biology 0610 · Chapter 5 · Experimental skills 5.1 and 5.2 · works offline</p>
+<a class="lab-home" href="./" aria-label="Back to eBioLab home">← Home</a>
+</header>
 <main>
 <div class="tabs"><button id="t1" class="on" onclick="show(1)">5.1 Catalase and pH</button><button id="t2" onclick="show(2)">5.2 Lipase and temperature</button></div>
 <p class="note"><span class="tag">Simulated data</span> The times come from a model with random variation, so they are realistic but not real measurements. Use them to practise the method, tables and graphs.</p>

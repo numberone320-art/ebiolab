@@ -56,6 +56,12 @@ footer{padding:16px 20px;color:var(--mute);font-size:12.5px;text-align:center}
 @keyframes pour{0%{opacity:.4}50%{opacity:1}100%{opacity:.4}}
 #diffCv{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:8px}
 .cylmini{width:34px;height:12px;background:#FDE68A;border:1.5px solid #B45309;border-radius:6px;cursor:grab;position:absolute;z-index:6}
+
+header:has(>.lab-home){display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lab-home{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:2px solid #0B2161;border-radius:8px;background:#fff;color:#0B2161;font-family:"Segoe UI",Calibri,"PingFang SC",sans-serif;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.lab-home:hover{background:#F0FDFA}
+.lab-home:focus-visible{outline:3px solid #F59E0B;outline-offset:3px}
+@media print{.lab-home{display:none!important}}
 </style></head>
 <body>
 <header>
@@ -64,6 +70,8 @@ footer{padding:16px 20px;color:var(--mute);font-size:12.5px;text-align:center}
     <p>Cambridge IGCSE Biology 0610 · Chapter 3 · works offline · Eko Febriadi</p>
   </div>
   <span class="pill">0610 · Ch 3</span>
+
+<a class="lab-home" href="./" aria-label="Back to eBioLab home">← Home</a>
 </header>
 <main>
 

@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#163f37"><title>Inheritance · eBioLab</title><style>:root{--pine:#163f37;--ink:#193832;--muted:#4c635c;--paper:#f7f8f1;--lime:#d3e89a;--line:#cbd5c8;--fine:#dfe5da;--wash:#eef3e7;--white:#fffefa;--rust:#a34626;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",Arial,sans-serif}.wrap{width:min(1096px,calc(100% - 52px));margin-inline:auto}
+header,footer{background:var(--pine);color:#f6f9eb}.bar,.tools,.brand,.sectionhead,.actions,.viewhead,.tabs,#check{display:flex;align-items:center}.bar{justify-content:space-between;min-height:64px;gap:20px}.brand{gap:10px;color:white;font:bold 23px/1 Arial;text-decoration:none;letter-spacing:-1px}.brand svg{width:33px;height:33px}.tools{gap:17px;font-size:14px}.tools a{color:inherit;text-decoration:none}.tools button{background:transparent;color:white;border:1px solid #6d8c7e;border-radius:99px;padding:4px 11px}.tools button[aria-pressed=true]{background:var(--lime);color:var(--pine)}
+button,select,input,textarea{font:inherit}button,summary,select{cursor:pointer}button,a,input,select,textarea,summary{touch-action:manipulation}button{color:var(--pine);border:1px solid #a2b4a6;background:var(--white);padding:9px 15px;border-radius:8px;font-weight:650}button:hover,summary:hover{filter:brightness(.96)}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ce773b;outline-offset:3px}button:disabled{opacity:.5;cursor:default}.skip{position:absolute;top:-80px;left:8px;padding:10px;background:white;color:var(--pine);z-index:4}.skip:focus{top:6px}
+.intro{padding:34px 0 21px}.kicker,.viewhead,.count{font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}.kicker{color:#56705b}.kicker span{padding:0 7px;color:#8a9e86}h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,"Times New Roman",serif;color:var(--pine);font-weight:400;line-height:1.12}h1{font-size:clamp(36px,5.3vw,63px);letter-spacing:-.045em;margin:7px 0 9px}h2{font-size:clamp(27px,3.4vw,39px);letter-spacing:-.035em}h3{font-size:18px;line-height:1.28}.intro p,.bench-head p,.controls p,.notebook>p,.source p,.reflect p{color:var(--muted)}.tabs{gap:8px;flex-wrap:wrap;margin:0 0 21px}.tabs button{background:var(--paper);font-size:14px;border-radius:50px;padding:8px 16px}.tabs button[aria-current=true]{background:var(--pine);border-color:var(--pine);color:white}
+.workspace,.notebook{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3.5vw,34px)}.bench-head h2,.sectionhead h2{margin:6px 0 7px}.station{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(240px,1fr);gap:clamp(18px,3vw,38px);margin-top:22px}.view{background:#eaf0e3;border:1px solid #c4d0be;border-radius:13px;overflow:hidden;display:flex;flex-direction:column}.viewhead{padding:11px 15px;justify-content:space-between;gap:10px;letter-spacing:.08em;color:#334f42;background:#e1ead9;border-bottom:1px solid #c4d0be;font-size:10px}.sim{font-size:9px;letter-spacing:.08em;display:flex;align-items:center;gap:6px}.sim i{background:#4c7750;width:7px;height:7px;border-radius:50%}#scene{flex:1;display:grid;align-items:center;min-height:170px;background-image:radial-gradient(#b6c6ad 1px,transparent 1px);background-size:15px 15px}#scene svg,#chart svg{width:100%;height:auto;display:block}.legend{padding:10px 15px;border-top:1px solid #c4d0be;font-size:13px;background:#f2f5ec;color:#465d49}.controls{align-self:center}.controls>p{font-size:14px;margin:6px 0 11px}.field{display:block;margin:9px 0}.field span{display:block;font-size:13px;font-weight:700;margin-bottom:3px}select,input,textarea{background:white;border:1px solid #98ac9f;border-radius:6px;padding:8px 10px;color:var(--ink);max-width:100%;min-width:0}.field select{width:100%}.primary,.dark{background:var(--pine);color:white;border-color:var(--pine)}.primary{padding:11px 18px;width:100%;margin:6px 0 1px}.minor{font-size:12px!important;color:var(--muted)}.controls .minor{margin:4px 0 0}
+.reading{margin-top:19px;background:var(--wash);border-left:4px solid #8aa46b;padding:15px 18px;border-radius:6px}.reading label,.reflect label{display:block;font-weight:650}.reading form{margin-top:8px;gap:8px;flex-wrap:wrap}.reading input{width:120px}.reading select{width:auto}.reading form span{max-width:100%}.reading button{font-size:14px}#feedback:not(:empty),.status:not(:empty){margin-top:8px;color:var(--pine);font-size:14px}#feedback.error{color:#8a3e25}.notebook{margin:18px 0}.sectionhead{justify-content:space-between;gap:10px}.count{white-space:nowrap;background:var(--wash);border-radius:30px;padding:6px 12px;letter-spacing:.04em}.notebook>p{font-size:14px}.empty{padding:20px;border:1px dashed #b6c6b7;margin:13px 0;color:var(--muted);border-radius:8px}.tablewrap{overflow:auto;margin:15px 0}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}td,th{border-bottom:1px solid var(--fine);padding:8px 10px}th{color:var(--pine);background:var(--wash);font-size:12px}.reflect{margin:15px 0}.reflect textarea{width:100%;margin:6px 0;resize:vertical}summary{color:var(--pine);font-size:14px;font-weight:700}.reflect p{font-size:14px;margin-top:6px}.actions{gap:9px;flex-wrap:wrap}.actions button{font-size:13px}.source{font-size:12px;margin:16px 0 26px}.source strong{font-size:13px}.source p{margin-top:3px}footer{font-size:12px;padding:21px 0}footer span{margin:0 7px;color:var(--lime)}.zh{display:block;font-size:.91em;font-weight:normal;letter-spacing:0;color:inherit;opacity:.94}.zh[hidden],[hidden]{display:none!important}.chartbox{max-width:590px;margin:16px auto}.chartbox h3{font-size:15px}body{overflow-wrap:break-word}html{scroll-padding-top:12px}
+@media(max-width:730px){.wrap{width:calc(100% - 24px)}.bar{min-height:56px;gap:8px}.tools{gap:10px;font-size:12px}.station{grid-template-columns:1fr}.intro{padding-top:23px}.workspace,.notebook{padding:17px}.bench-head p,.intro p{font-size:15px}.tabs{gap:5px}.tabs button{font-size:13px;padding:7px 10px}.controls{align-self:stretch}.sectionhead{align-items:flex-start}.viewhead{padding:8px 12px}.tabs{margin-bottom:14px}.legend{font-size:12px}.brand{font-size:20px}.brand svg{width:28px}.source{padding:0 3px}.count{font-size:10px}.actions .minor{width:100%}.reading{padding:12px}}
+@media print{body,.notebook,.workspace{background:white;color:black}.wrap{width:100%}header,.tabs,.tools,.controls,.reading,.actions,.status,.skip,.intro p,.reflect details,.source,footer,button{display:none!important}.workspace,.notebook{border:0;padding:0}.intro{padding:0 0 10px}h1{font-size:28px}h2{font-size:22px}.station{display:block;margin:8px 0}.view{max-width:450px}.intro .kicker:before{content:"eBioLab · Eko Febriadi · "}.tablewrap{overflow:visible}.chartbox{max-width:430px;break-inside:avoid}.reflect textarea{display:none}.printnote{white-space:pre-wrap}.view,.chartbox,tr{break-inside:avoid}thead{display:table-header-group}}
+@media screen{.printnote{display:none}}
+.punnett{max-width:280px;margin:12px 0}.punnett caption{text-align:left;font-size:13px;font-weight:700;margin-bottom:4px}.punnett th,.punnett td{text-align:center}.tools button{min-height:32px}
+.backscene{display:inline-block;margin-top:7px;color:var(--pine);font-size:13px}.chartbox .meanbars{margin:8px 0;display:grid;gap:8px}.meanrow{display:grid;align-items:center;grid-template-columns:minmax(115px,1fr) 1.5fr 42px;gap:8px;font-size:12px}.meantrack{display:block;height:11px;background:#eef2e8;border-radius:3px}.meantrack i{display:block;min-height:11px;background:#608963;border-radius:3px}.meanrow strong{text-align:right}
+</style></head>
+<body><a class="skip" href="#bench">Skip to investigation</a>
+<header><div class="wrap bar"><a class="brand" href="index.html" aria-label="eBioLab, all labs"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#d4e995"/><path d="M14 7h8m-6 0v9L9 27q-1 2 2 2h14q3 0 2-2l-7-11V7m-8 17h12" stroke="#183f36" stroke-width="2" fill="none" stroke-linecap="round"/></svg>eBioLab</a><div class="tools"><a href="index.html">← Home</a><button id="lang" aria-pressed="false">中文提示</button><a href="#notebook">Lab notebook ↓</a></div></div></header>
+<main class="wrap"><section class="intro"><div class="kicker">IGCSE BIOLOGY <span> / </span> TOPIC 17</div><h1>Inheritance</h1><p id="intro"></p></section>
+<nav class="tabs" id="tabs" aria-label="Investigations"></nav>
+<section id="bench" class="workspace"><div class="bench-head"><div class="kicker" id="ref"></div><h2 id="activity"></h2><p id="question"></p></div>
+<div class="station"><div class="view"><div class="viewhead"><span id="viewname"></span><span class="sim"><i></i> SIMULATION</span></div><div id="scene"></div><p class="legend" id="legend"></p></div>
+<div class="controls"><h3>Set up the investigation</h3><p id="method"></p><div id="settings"></div><button class="primary" id="run"></button><p class="minor" id="runhint"></p></div></div>
+<div id="reading" class="reading" hidden><div><div class="kicker">Observation</div><label id="prompt" for="answer"></label></div><form id="check"><span id="answerfield"></span><button class="dark" type="submit">Check &amp; record</button></form><a class="backscene" href="#scene">View specimen ↑</a><p id="feedback" role="status"></p></div>
+<p id="status" class="status" role="status"></p>
+</section>
+<section class="notebook" id="notebook"><div class="sectionhead"><div><div class="kicker">Your evidence</div><h2>Lab notebook</h2></div><span id="counter" class="count"></span></div><div id="extra"></div><p id="plan"></p><div id="results"></div><div id="chart"></div>
+<div class="reflect"><label for="notes" id="reflection"></label><textarea id="notes" rows="3" placeholder="Use measurements from your notebook to support your answer."></textarea><details id="guide"><summary>Discuss your findings</summary><p id="discussion"></p></details></div>
+<div class="actions"><button id="csv">Download data (.csv)</button><button id="print">Print lab report</button><button id="fresh">Start fresh</button><span id="saved" class="minor"></span></div></section>
+<aside class="source"><strong>Teaching references</strong><p id="source"></p></aside></main>
+<footer><div class="wrap">eBioLab <span>·</span> Eko Febriadi <span>·</span> Cambridge IGCSE Biology 0610</div></footer><noscript>Enable JavaScript to use this virtual lab.</noscript>
+<script>"use strict";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+})[c]);
+const pick = (rng, a) => a[Math.floor(rng() * a.length)];
+const integer = (rng, lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
+const sample = (rng, n, p) => Array.from({
+  length: n
+}, () => rng() < p).filter(Boolean).length;
+const shuffle = (rng, a) => {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = integer(rng, 0, i);
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+};
+const round = n => Math.round(n * 10) / 10;
+function randomStream(seed) {
+  let x = seed >>> 0;
+  return () => {
+    x = Math.imul(x, 1664525) + 1013904223 >>> 0;
+    return x / 4294967296;
+  };
+}
+const ink = "#214d40",
+  green = "#527e51",
+  lime = "#c4d98c",
+  gold = "#eac16e",
+  rust = "#a75a3d",
+  dark = "#394c40";
+const txt = (x, y, s, size = 14, anchor = "start", color = ink, bold = false) => '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" fill="' + color + '" font-family="Arial,sans-serif" font-size="' + size + '" font-weight="' + (bold ? '700' : '500') + '">' + esc(s) + '</text>';
+const line = (x1, y1, x2, y2, color = ink, width = 1.5, dash = "") => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + color + '" stroke-width="' + width + '" ' + (dash ? 'stroke-dasharray="' + dash + '"' : '') + '/>';
+const rect = (x, y, w, h, fill, r = 0, stroke = "none") => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + fill + '" stroke="' + stroke + '"/>';
+const ellipse = (x, y, rx, ry, fill, stroke = "none", sw = 1) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+const path = (d, fill = "none", stroke = "none", sw = 1) => '<path d="' + d + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/>';
+const group = (x, y, content, scale = 1) => '<g transform="translate(' + x + ' ' + y + ') scale(' + scale + ')">' + content + '</g>';
+const svg = (body, desc, w = 540, h = 285) => '<svg role="img" aria-label="' + esc(desc) + '" viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+const card = (x, y, w, h) => rect(x, y, w, h, "#fffdf3", 10, "#a6bba6");
+function marker(x, y, label) {
+  return ellipse(x, y, 9, 9, "#f6d68c", ink, 1.5) + txt(x, y + 4, label, 12, "middle", ink, true);
+}
+function polyline(points, color, width = 3) {
+  return path(points.map(([x, y], i) => (i ? 'L' : 'M') + x + ' ' + y).join(' '), 'none', color, width);
+}
+function columns(title, labels, nums, unit, histogram = false) {
+  const W = 600,
+    H = 225,
+    L = 48,
+    R = 13,
+    T = 18,
+    B = 60,
+    plotW = W - L - R,
+    plotH = H - T - B;
+  const max = Math.max(1, ...nums),
+    raw = max / 4,
+    power = 10 ** Math.floor(Math.log10(raw)),
+    step = [1, 2, 2.5, 5, 10].find(x => x * power >= raw) * power,
+    top = Math.ceil(max / step) * step;
+  let b = '';
+  for (let y = 0; y < top + step / 100; y += step) {
+    const pos = T + plotH - y / top * plotH;
+    b += line(L, pos, W - R, pos, '#ccd8c9', 1) + txt(L - 6, pos + 4, round(y), 11, 'end');
+  }
+  const slot = plotW / Math.max(1, labels.length);
+  labels.forEach((label, i) => {
+    const h = nums[i] / top * plotH,
+      barWidth = slot * (histogram ? 1 : .62),
+      cx = L + slot * (i + .5);
+    b += rect(cx - barWidth / 2, T + plotH - h, barWidth, h, '#668f66', histogram ? 0 : 2, '#355d49');
+    const parts = String(label).split(' ');
+    let lines = [''];
+    for (const p of parts) {
+      const last = lines.length - 1;
+      if ((lines[last] + ' ' + p).length > Math.max(8, slot / 6.6) && lines[last]) lines.push(p);else lines[last] += (lines[last] ? ' ' : '') + p;
+    }
+    lines.forEach((s, j) => b += txt(cx, T + plotH + 15 + j * 12, s, 10, 'middle'));
+  });
+  b += line(L, T + plotH, W - R, T + plotH, ink);
+  return '<div class="chartbox"><h3>' + esc(title) + '</h3><small>' + esc(unit) + '</small>' + svg(b, labels.map((s, i) => s + ' ' + nums[i]).join(', '), W, H) + '</div>';
+}
+const field = (label, opts) => ({
+  label,
+  opts
+});
+
+const crosses = ['Rr × Rr', 'Rr × rr', 'RR × rr', 'rr × rr'];
+const families = ['Plant A', 'Plant B', 'Plant C'];
+function pea(x, y, wrinkled, s = 1) {
+  return group(x, y, wrinkled ? path('M-9 1 Q-12 -6 -5 -7 Q-1 -13 3 -7 Q12 -9 10 -1 Q13 7 6 8 Q3 13 -3 8 Q-11 10 -9 1Z', '#b39355', '#735d37', 1.5) + path('M-5 -3 Q0 4 4 0', 'none', '#725b39', 1.2) : ellipse(0, 0, 9, 9, '#99b96e', '#597547', 1.6) + path('M-5 -3 Q-4 -6 0 -6', 'none', '#d5e5ad', 1.6), s);
+}
+function familyArt(v, counts, unknown) {
+  const [rr, Rr, RR] = counts,
+    n = rr + Rr + RR;
+  let a = card(27, 43, 154, 185) + txt(104, 71, unknown ? 'Test cross' : 'Parents', 16, 'middle', ink, true) + txt(104, 110, v, 17, 'middle') + line(49, 128, 159, 128, '#cdd8bc') + txt(104, 156, 'R = round', 14, 'middle') + txt(104, 180, 'r = wrinkled', 14, 'middle');
+  a += card(199, 29, 317, 223) + txt(357, 55, 'Offspring sample', 15, 'middle', ink, true);
+  for (let i = 0; i < n; i++) a += pea(222 + i % 8 * 39, 82 + Math.floor(i / 8) * 42, i >= RR + Rr, 1.15);
+  return a + txt(270, 274, 'Smooth circle = round   /   creased outline = wrinkled', 13, 'middle');
+}
+function punnett(parents) {
+  const [p, q] = parents;
+  let out = '<table class="punnett"><caption>Four equally likely gamete pairings</caption><thead><tr><th>Gametes</th>' + [...p].map(g => '<th scope="col">' + g + '</th>').join('') + '</tr></thead><tbody>';
+  for (const a of q) {
+    out += '<tr><th scope="row">' + a + '</th>' + [...p].map(b => '<td>' + [a, b].sort().join('') + '</td>').join('') + '</tr>';
+  }
+  return out + '</tbody></table>';
+}
+function offspring(parents, n, r) {
+  const counts = {
+    RR: 0,
+    Rr: 0,
+    rr: 0
+  };
+  for (let i = 0; i < n; i++) {
+    const alleles = [pick(r, parents[0].split('')), pick(r, parents[1].split(''))].sort().join('');
+    counts[alleles]++;
+  }
+  return counts;
+}
+const chapter = {
+  num: 17,
+  title: 'Inheritance',
+  intro: 'Sample random fertilisations and use the offspring of a test cross to investigate a hidden genotype.',
+  cn: '模拟随机受精，并通过测交后代推断亲本基因型。',
+  acts: [{
+    id: 'cross',
+    tab: 'Breeding beads',
+    title: 'From allele draws to offspring',
+    question: 'Does every family show the predicted ratio of round to wrinkled peas?',
+    qcn: '每组后代都会出现预期的圆粒与皱粒比例吗？',
+    ref: '17.4.11–12',
+    book: 'Chapter 16, Activity 16.2',
+    view: 'Pea cross · offspring tray',
+    method: 'Each parent contributes one allele chosen at random, with replacement between offspring. R is dominant to r. Use a Punnett square to predict the probability of rr.',
+    mcn: '每个亲本随机提供一个等位基因。R 对 r 显性。用遗传图解预测 rr 的概率。',
+    fields: [field('Parental genotypes', crosses), field('Number of offspring', ['8', '16', '32'])],
+    run: 'Draw allele pairs',
+    legend: 'Each pea represents one fertilisation. The tray groups peas by phenotype so you can count them.',
+    plan: 'Repeat the same cross using small and large families. Compare the predicted and observed percentages.',
+    pcn: '重复同一杂交，比较较小、较大样本与预期比例的差异。',
+    reflect: 'Use two families to explain why a predicted ratio can differ from the observed ratio.',
+    rcn: '用两组后代的数据说明预期比例与观察比例出现差异的原因。',
+    guide: 'A Punnett square gives probabilities for individual offspring. Random draws can give different totals in equal-sized families. A larger sample usually gives a proportion closer to the prediction, although any one sample may differ.',
+    cols: ['Parents', 'RR', 'Rr', 'rr', 'Expected rr (%)', 'Observed rr (%)'],
+    model(v, r) {
+      const parents = crosses[v[0]].split(' × '),
+        n = [8, 16, 32][v[1]],
+        c = offspring(parents, n, r),
+        expected = parents.reduce((p, g) => p * [...g].filter(x => x === 'r').length / 2, 100);
+      return {
+        art: familyArt(crosses[v[0]], [c.rr, c.Rr, c.RR], false),
+        desc: n - c.rr + ' round and ' + c.rr + ' wrinkled offspring.',
+        ask: 'Before using the sample count, what percentage of offspring are expected to be wrinkled from this cross?',
+        cn: '根据亲本基因型，皱粒后代的预期百分比是多少？',
+        unit: '%',
+        answer: expected,
+        hint: 'A wrinkled offspring needs r from both parents. Multiply the two probabilities, then convert to a percentage.',
+        cells: [crosses[v[0]], c.RR, c.Rr, c.rr, expected, round(100 * c.rr / n)]
+      };
+    }
+  }, {
+    id: 'test',
+    tab: 'Mystery test cross',
+    title: 'Which genotype fits the evidence?',
+    question: 'Three round-seeded plants have hidden genotypes. Cross each one with a wrinkled tester.',
+    qcn: '将三株基因型未知的圆粒植株分别与皱粒植株测交。',
+    ref: '17.4.13 (Supplement)',
+    book: 'Chapter 16, Activity 16.3',
+    view: 'Test cross · family tray',
+    method: 'The tester is rr. Each mystery parent keeps the same genotype across trials. Decide what this family alone allows you to conclude.',
+    mcn: '测交亲本为 rr。各未知植株的基因型固定。根据本次后代判断能够得出的结论。',
+    fields: [field('Round-seeded parent', families), field('Offspring to inspect', ['4', '8', '16'])],
+    run: 'Sample a test cross',
+    legend: 'Round seeds may carry r. A wrinkled seed must have received r from both parents.',
+    plan: 'Sample several families per plant. Look for evidence that distinguishes RR from Rr.',
+    pcn: '每株重复取样，寻找能区分 RR 与 Rr 的证据。',
+    reflect: 'Why can one wrinkled seed settle the genotype while four round seeds may leave it uncertain?',
+    rcn: '为什么一粒皱粒就能确定基因型，而四粒圆粒仍可能无法确定？',
+    guide: 'Any rr offspring received r from the round parent, so that parent must be Rr. An all-round sample fits RR, but a small family from Rr can also be entirely round by chance. Repeated all-round results increase support for RR.',
+    cols: ['Mystery parent', 'Tester', 'Round', 'Wrinkled', 'Inference from this family'],
+    model(v, r) {
+      const n = [4, 8, 16][v[1]],
+        c = offspring([['Rr', 'RR', 'Rr'][v[0]], 'rr'], n, r),
+        choices = ['Rr is demonstrated', 'Either RR or Rr still fits', 'The round parent must be rr'],
+        ans = c.rr > 0 ? 0 : 1;
+      return {
+        art: familyArt('R_ × rr', [c.rr, c.Rr, c.RR], true),
+        desc: n - c.rr + ' round and ' + c.rr + ' wrinkled seeds from ' + families[v[0]] + '.',
+        ask: 'Which conclusion follows from this family?',
+        cn: '根据这一组后代，哪项结论成立？',
+        choices,
+        answer: ans,
+        hint: 'A wrinkled seed reveals a recessive allele in the round parent. An all-round sample alone cannot rule out chance.',
+        cells: [families[v[0]], 'rr', n - c.rr, c.rr, choices[ans]]
+      };
+    }
+  }]
+};
+
+const key = 'ebiolab.0610.v1.topic' + chapter.num;
+let state = {
+    tab: 0,
+    acts: {}
+  },
+  canSave = true;
+try {
+  const old = JSON.parse(localStorage.getItem(key));
+  if (old && typeof old.acts === 'object' && old.acts) state = old;
+} catch {}
+let chinese = false;
+try {
+  chinese = localStorage.getItem('igcse_zh') !== '0';
+} catch {
+  chinese = true;
+}
+let active = Number.isInteger(state.tab) && chapter.acts[state.tab] ? state.tab : 0,
+  exhibit;
+function bi(en, cn) {
+  return esc(en) + (cn && chinese ? '<span lang="zh-Hans" class="zh">' + esc(cn) + '</span>' : '');
+}
+function experiment() {
+  return chapter.acts[active];
+}
+function book() {
+  const a = experiment();
+  if (!state.acts[a.id]) state.acts[a.id] = {
+    rows: [],
+    notes: '',
+    v: a.fields.map(() => 0),
+    pending: null
+  };
+  return state.acts[a.id];
+}
+function persist() {
+  state.tab = active;
+  try {
+    localStorage.setItem(key, JSON.stringify(state));
+    canSave = true;
+  } catch {
+    canSave = false;
+  }
+  $('saved').textContent = canSave ? 'Saved on this device.' : 'Session only. Download or print to keep your work.';
+}
+function preview() {
+  const a = experiment(),
+    b = book(),
+    pending = b.pending;
+  exhibit = a.model(b.v, randomStream(pending ? pending.seed : 314159));
+  $('scene').innerHTML = svg(exhibit.art, exhibit.desc);
+  $('legend').textContent = exhibit.legend || a.legend;
+  $('viewname').textContent = a.view + ' · ' + (pending ? 'Observation' : 'Preview');
+  $('reading').hidden = !pending;
+  if (!pending) return;
+  $('prompt').innerHTML = bi(exhibit.ask, exhibit.cn);
+  const choices = exhibit.choices;
+  $('answerfield').innerHTML = choices ? '<select id="answer" required><option value="">Choose an answer</option>' + choices.map((s, i) => '<option value="' + i + '">' + esc(s) + '</option>').join('') + '</select>' : '<input id="answer" aria-describedby="unit" type="number" inputmode="decimal" step="any" required> <span id="unit">' + esc(exhibit.unit || '') + '</span>';
+}
+function render(keepFocus = false) {
+  const a = experiment(),
+    b = book();
+  $('lang').setAttribute('aria-pressed', String(chinese));
+  $('intro').innerHTML = bi(chapter.intro, chapter.cn);
+  $('tabs').innerHTML = chapter.acts.map((x, i) => '<button type="button" data-tab="' + i + '" aria-current="' + (active === i) + '">' + esc(x.tab) + '</button>').join('');
+  $('ref').textContent = 'Investigation ' + (active + 1) + ' / ' + chapter.acts.length + '   ·   0610 ' + a.ref;
+  $('activity').textContent = a.title;
+  $('question').innerHTML = bi(a.question, a.qcn);
+  $('method').innerHTML = bi(a.method, a.mcn);
+  $('settings').innerHTML = a.fields.map((f, i) => '<label class="field"><span>' + esc(f.label) + '</span><select data-field="' + i + '">' + f.opts.map((v, j) => '<option value="' + j + '" ' + (b.v[i] === j ? 'selected' : '') + '>' + esc(v) + '</option>').join('') + '</select></label>').join('');
+  $('run').textContent = a.run;
+  $('run').disabled = !!b.pending;
+  $('runhint').textContent = b.pending ? 'Record this observation, or change the setup to start again.' : 'The preview shows how to read the model.';
+  $('plan').innerHTML = bi(a.plan, a.pcn);
+  $('reflection').innerHTML = bi(a.reflect, a.rcn);
+  $('notes').value = b.notes || '';
+  $('discussion').textContent = a.guide;
+  $('source').textContent = 'Cambridge IGCSE Biology 0610 (2026–2028), section ' + a.ref + '. Jones & Jones, Biology for Cambridge IGCSE, ' + a.book + '. ' + (a.adapt ? 'Original simulation linked to the chapter content.' : 'Virtual adaptation with original diagrams and simulated observations.');
+  $('feedback').textContent = '';
+  $('status').textContent = '';
+  $('guide').open = false;
+  preview();
+  results();
+  persist();
+  if (keepFocus) $('tabs').querySelector('[aria-current=true]').focus();
+}
+function results() {
+  const a = experiment(),
+    b = book(),
+    rows = b.rows;
+  $('counter').textContent = rows.length + ' ' + (rows.length === 1 ? 'record' : 'records');
+  $('csv').disabled = !rows.length;
+  $('results').innerHTML = rows.length ? '<div class="tablewrap"><table><thead><tr><th scope="col">Trial</th>' + a.cols.map(c => '<th scope="col">' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' + rows.map((r, i) => '<tr><th scope="row">' + (i + 1) + '</th>' + r.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' : '<p class="empty">Run the investigation and record an observation to start your table.</p>';
+  $('extra').innerHTML = a.id === 'cross' && rows.length ? punnett(rows[rows.length - 1][0].split(' × ')) : '';
+  $('fresh').disabled = !rows.length && !b.notes && !b.pending;
+  let chart = '';
+  if (rows.length && a.graph) {
+    if (a.graph.hist) {
+      const edges = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5],
+        values = rows.map(r => Number(r[0])),
+        counts = edges.map(x => values.filter(v => v >= x && v < x + .5).length);
+      chart = columns('Distribution of measured lengths', edges.map(x => x.toFixed(1) + '–' + (x + .4).toFixed(1)), counts, 'Frequency (individuals) · Finger length (cm), measured to 0.1 cm', true) + '<p class="minor">Sample mean = ' + (values.reduce((x, y) => x + y, 0) / values.length).toFixed(2) + ' cm.</p>';
+    } else {
+      const g = a.graph,
+        groups = new Map();
+      rows.forEach(r => {
+        const k = (Array.isArray(g.group) ? g.group : [g.group]).map(i => r[i]).join(' / ');
+        groups.set(k, [...(groups.get(k) || []), Number(r[g.y])]);
+      });
+      const means = [...groups].map(([label, values]) => [label, round(values.reduce((x, y) => x + y, 0) / values.length)]);
+      const peak = Math.max(1, ...means.map(pair => pair[1]));
+      chart = '<div class="chartbox"><h3>' + esc(g.title) + '</h3><small>' + esc(g.unit) + '</small><div class="meanbars">' + means.map(([label, value]) => '<div class="meanrow"><span>' + esc(label) + '</span><span aria-hidden="true" class="meantrack"><i style="width:' + value / peak * 100 + '%"></i></span><strong>' + esc(value) + '</strong></div>').join('') + '</div></div>';
+    }
+  }
+  $('chart').innerHTML = chart;
+}
+$('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-tab]');
+  if (btn) {
+    active = Number(btn.dataset.tab);
+    render(true);
+  }
+});
+$('settings').addEventListener('change', e => {
+  if (!e.target.matches('select')) return;
+  const i = Number(e.target.dataset.field);
+  book().v[i] = Number(e.target.value);
+  book().pending = null;
+  render();
+  $('settings').querySelector('[data-field="' + i + '"]').focus();
+});
+$('lang').addEventListener('click', () => {
+  chinese = !chinese;
+  try {
+    localStorage.setItem('igcse_zh', chinese ? '1' : '0');
+  } catch {}
+  render();
+});
+$('run').addEventListener('click', () => {
+  book().pending = {
+    seed: Math.floor(Math.random() * 4294967296)
+  };
+  render();
+  $('answer').focus();
+});
+$('check').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!book().pending) return;
+  const raw = $('answer').value;
+  if (raw === '') return;
+  if (Math.abs(Number(raw) - exhibit.answer) > (exhibit.tol ?? 0.00001)) {
+    $('feedback').className = 'error';
+    $('feedback').textContent = exhibit.hint;
+    $('answer').focus();
+    return;
+  }
+  const cells = exhibit.cells;
+  book().rows.push(cells);
+  book().pending = null;
+  persist();
+  $('reading').hidden = true;
+  $('run').disabled = false;
+  $('runhint').textContent = 'Repeat this setup or change one variable.';
+  $('viewname').textContent = experiment().view + ' · Recorded';
+  $('status').textContent = 'Recorded trial ' + book().rows.length + '. ' + (exhibit.after || 'Your result is in the notebook.');
+  results();
+  $('run').focus();
+});
+$('notes').addEventListener('input', e => {
+  book().notes = e.target.value;
+  $('fresh').disabled = !book().rows.length && !book().notes && !book().pending;
+  persist();
+});
+$('csv').addEventListener('click', () => {
+  const a = experiment();
+  const lines = [['Trial', ...a.cols], ...book().rows.map((r, i) => [i + 1, ...r])];
+  const csv = '\ufeff' + lines.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], {
+    type: 'text/csv;charset=utf-8'
+  }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'ebiolab-' + chapter.num + '-' + a.id + '.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+});
+$('fresh').addEventListener('click', () => {
+  if (window.confirm('Clear the observations and notes for this investigation on this device? Download or print them first if you need a copy.')) {
+    delete state.acts[experiment().id];
+    render();
+    $('run').focus();
+  }
+});
+function printNote() {
+  let note = document.querySelector('.printnote');
+  if (!note) {
+    note = document.createElement('p');
+    note.className = 'printnote';
+    $('notes').after(note);
+  }
+  note.textContent = book().notes || '—';
+}
+window.addEventListener('beforeprint', printNote);
+$('print').addEventListener('click', () => {
+  printNote();
+  window.print();
+});
+render();
+</script><!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "08817fe8aec448028e493de985994bad"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</body></html>

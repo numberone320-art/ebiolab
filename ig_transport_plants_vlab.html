@@ -62,9 +62,17 @@ footer{text-align:center;color:var(--mute);font-size:12.5px;padding:18px}
 svg text{font-family:"Segoe UI",Calibri,sans-serif}
 .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--lav);color:var(--pur)}
 
+
+header:has(>.lab-home){display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lab-home{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:2px solid #0B2161;border-radius:8px;background:#fff;color:#0B2161;font-family:"Segoe UI",Calibri,"PingFang SC",sans-serif;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.lab-home:hover{background:#F0FDFA}
+.lab-home:focus-visible{outline:3px solid #F59E0B;outline-offset:3px}
+@media print{.lab-home{display:none!important}}
 </style></head><body>
 <header><div><h1>Transport in plants – virtual practicals · 植物运输虚拟实验</h1><p>Cambridge IGCSE Biology 0610 · Chapter 8 · Experimental skills 8.1–8.2 · works offline · Eko Febriadi</p></div>
-<div class="scorepill">Score: <span id="tot">0</span> / <span id="max">0</span></div></header>
+<div class="scorepill">Score: <span id="tot">0</span> / <span id="max">0</span></div>
+<a class="lab-home" href="./" aria-label="Back to eBioLab home">← Home</a>
+</header>
 <nav id="nav"></nav>
 <main>
 <section id="s-start"><div class="es"><div class="esbar">GETTING STARTED</div><div class="esbody">

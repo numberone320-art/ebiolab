@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#163f37"><title>Biotechnology and genetic modification · eBioLab</title><style>:root{--pine:#163f37;--ink:#193832;--muted:#4c635c;--paper:#f7f8f1;--lime:#d3e89a;--line:#cbd5c8;--fine:#dfe5da;--wash:#eef3e7;--white:#fffefa;--rust:#a34626;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",Arial,sans-serif}.wrap{width:min(1096px,calc(100% - 52px));margin-inline:auto}
+header,footer{background:var(--pine);color:#f6f9eb}.bar,.tools,.brand,.sectionhead,.actions,.viewhead,.tabs,#check{display:flex;align-items:center}.bar{justify-content:space-between;min-height:64px;gap:20px}.brand{gap:10px;color:white;font:bold 23px/1 Arial;text-decoration:none;letter-spacing:-1px}.brand svg{width:33px;height:33px}.tools{gap:17px;font-size:14px}.tools a{color:inherit;text-decoration:none}.tools button{background:transparent;color:white;border:1px solid #6d8c7e;border-radius:99px;padding:4px 11px}.tools button[aria-pressed=true]{background:var(--lime);color:var(--pine)}
+button,select,input,textarea{font:inherit}button,summary,select{cursor:pointer}button,a,input,select,textarea,summary{touch-action:manipulation}button{color:var(--pine);border:1px solid #a2b4a6;background:var(--white);padding:9px 15px;border-radius:8px;font-weight:650}button:hover,summary:hover{filter:brightness(.96)}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ce773b;outline-offset:3px}button:disabled{opacity:.5;cursor:default}.skip{position:absolute;top:-80px;left:8px;padding:10px;background:white;color:var(--pine);z-index:4}.skip:focus{top:6px}
+.intro{padding:34px 0 21px}.kicker,.viewhead,.count{font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}.kicker{color:#56705b}.kicker span{padding:0 7px;color:#8a9e86}h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,"Times New Roman",serif;color:var(--pine);font-weight:400;line-height:1.12}h1{font-size:clamp(36px,5.3vw,63px);letter-spacing:-.045em;margin:7px 0 9px}h2{font-size:clamp(27px,3.4vw,39px);letter-spacing:-.035em}h3{font-size:18px;line-height:1.28}.intro p,.bench-head p,.controls p,.notebook>p,.source p,.reflect p{color:var(--muted)}.tabs{gap:8px;flex-wrap:wrap;margin:0 0 21px}.tabs button{background:var(--paper);font-size:14px;border-radius:50px;padding:8px 16px}.tabs button[aria-current=true]{background:var(--pine);border-color:var(--pine);color:white}
+.workspace,.notebook{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3.5vw,34px)}.bench-head h2,.sectionhead h2{margin:6px 0 7px}.station{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(240px,1fr);gap:clamp(18px,3vw,38px);margin-top:22px}.view{background:#eaf0e3;border:1px solid #c4d0be;border-radius:13px;overflow:hidden;display:flex;flex-direction:column}.viewhead{padding:11px 15px;justify-content:space-between;gap:10px;letter-spacing:.08em;color:#334f42;background:#e1ead9;border-bottom:1px solid #c4d0be;font-size:10px}.sim{font-size:9px;letter-spacing:.08em;display:flex;align-items:center;gap:6px}.sim i{background:#4c7750;width:7px;height:7px;border-radius:50%}#scene{flex:1;display:grid;align-items:center;min-height:170px;background-image:radial-gradient(#b6c6ad 1px,transparent 1px);background-size:15px 15px}#scene svg,#chart svg{width:100%;height:auto;display:block}.legend{padding:10px 15px;border-top:1px solid #c4d0be;font-size:13px;background:#f2f5ec;color:#465d49}.controls{align-self:center}.controls>p{font-size:14px;margin:6px 0 11px}.field{display:block;margin:9px 0}.field span{display:block;font-size:13px;font-weight:700;margin-bottom:3px}select,input,textarea{background:white;border:1px solid #98ac9f;border-radius:6px;padding:8px 10px;color:var(--ink);max-width:100%;min-width:0}.field select{width:100%}.primary,.dark{background:var(--pine);color:white;border-color:var(--pine)}.primary{padding:11px 18px;width:100%;margin:6px 0 1px}.minor{font-size:12px!important;color:var(--muted)}.controls .minor{margin:4px 0 0}
+.reading{margin-top:19px;background:var(--wash);border-left:4px solid #8aa46b;padding:15px 18px;border-radius:6px}.reading label,.reflect label{display:block;font-weight:650}.reading form{margin-top:8px;gap:8px;flex-wrap:wrap}.reading input{width:120px}.reading select{width:auto}.reading form span{max-width:100%}.reading button{font-size:14px}#feedback:not(:empty),.status:not(:empty){margin-top:8px;color:var(--pine);font-size:14px}#feedback.error{color:#8a3e25}.notebook{margin:18px 0}.sectionhead{justify-content:space-between;gap:10px}.count{white-space:nowrap;background:var(--wash);border-radius:30px;padding:6px 12px;letter-spacing:.04em}.notebook>p{font-size:14px}.empty{padding:20px;border:1px dashed #b6c6b7;margin:13px 0;color:var(--muted);border-radius:8px}.tablewrap{overflow:auto;margin:15px 0}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}td,th{border-bottom:1px solid var(--fine);padding:8px 10px}th{color:var(--pine);background:var(--wash);font-size:12px}.reflect{margin:15px 0}.reflect textarea{width:100%;margin:6px 0;resize:vertical}summary{color:var(--pine);font-size:14px;font-weight:700}.reflect p{font-size:14px;margin-top:6px}.actions{gap:9px;flex-wrap:wrap}.actions button{font-size:13px}.source{font-size:12px;margin:16px 0 26px}.source strong{font-size:13px}.source p{margin-top:3px}footer{font-size:12px;padding:21px 0}footer span{margin:0 7px;color:var(--lime)}.zh{display:block;font-size:.91em;font-weight:normal;letter-spacing:0;color:inherit;opacity:.94}.zh[hidden],[hidden]{display:none!important}.chartbox{max-width:590px;margin:16px auto}.chartbox h3{font-size:15px}body{overflow-wrap:break-word}html{scroll-padding-top:12px}
+@media(max-width:730px){.wrap{width:calc(100% - 24px)}.bar{min-height:56px;gap:8px}.tools{gap:10px;font-size:12px}.station{grid-template-columns:1fr}.intro{padding-top:23px}.workspace,.notebook{padding:17px}.bench-head p,.intro p{font-size:15px}.tabs{gap:5px}.tabs button{font-size:13px;padding:7px 10px}.controls{align-self:stretch}.sectionhead{align-items:flex-start}.viewhead{padding:8px 12px}.tabs{margin-bottom:14px}.legend{font-size:12px}.brand{font-size:20px}.brand svg{width:28px}.source{padding:0 3px}.count{font-size:10px}.actions .minor{width:100%}.reading{padding:12px}}
+@media print{body,.notebook,.workspace{background:white;color:black}.wrap{width:100%}header,.tabs,.tools,.controls,.reading,.actions,.status,.skip,.intro p,.reflect details,.source,footer,button{display:none!important}.workspace,.notebook{border:0;padding:0}.intro{padding:0 0 10px}h1{font-size:28px}h2{font-size:22px}.station{display:block;margin:8px 0}.view{max-width:450px}.intro .kicker:before{content:"eBioLab · Eko Febriadi · "}.tablewrap{overflow:visible}.chartbox{max-width:430px;break-inside:avoid}.reflect textarea{display:none}.printnote{white-space:pre-wrap}.view,.chartbox,tr{break-inside:avoid}thead{display:table-header-group}}
+@media screen{.printnote{display:none}}
+.punnett{max-width:280px;margin:12px 0}.punnett caption{text-align:left;font-size:13px;font-weight:700;margin-bottom:4px}.punnett th,.punnett td{text-align:center}.tools button{min-height:32px}
+.backscene{display:inline-block;margin-top:7px;color:var(--pine);font-size:13px}.chartbox .meanbars{margin:8px 0;display:grid;gap:8px}.meanrow{display:grid;align-items:center;grid-template-columns:minmax(115px,1fr) 1.5fr 42px;gap:8px;font-size:12px}.meantrack{display:block;height:11px;background:#eef2e8;border-radius:3px}.meantrack i{display:block;min-height:11px;background:#608963;border-radius:3px}.meanrow strong{text-align:right}
+</style></head>
+<body><a class="skip" href="#bench">Skip to investigation</a>
+<header><div class="wrap bar"><a class="brand" href="index.html" aria-label="eBioLab, all labs"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#d4e995"/><path d="M14 7h8m-6 0v9L9 27q-1 2 2 2h14q3 0 2-2l-7-11V7m-8 17h12" stroke="#183f36" stroke-width="2" fill="none" stroke-linecap="round"/></svg>eBioLab</a><div class="tools"><a href="index.html">← Home</a><button id="lang" aria-pressed="false">中文提示</button><a href="#notebook">Lab notebook ↓</a></div></div></header>
+<main class="wrap"><section class="intro"><div class="kicker">IGCSE BIOLOGY <span> / </span> TOPIC 21</div><h1>Biotechnology and genetic modification</h1><p id="intro"></p></section>
+<nav class="tabs" id="tabs" aria-label="Investigations"></nav>
+<section id="bench" class="workspace"><div class="bench-head"><div class="kicker" id="ref"></div><h2 id="activity"></h2><p id="question"></p></div>
+<div class="station"><div class="view"><div class="viewhead"><span id="viewname"></span><span class="sim"><i></i> SIMULATION</span></div><div id="scene"></div><p class="legend" id="legend"></p></div>
+<div class="controls"><h3>Set up the investigation</h3><p id="method"></p><div id="settings"></div><button class="primary" id="run"></button><p class="minor" id="runhint"></p></div></div>
+<div id="reading" class="reading" hidden><div><div class="kicker">Observation</div><label id="prompt" for="answer"></label></div><form id="check"><span id="answerfield"></span><button class="dark" type="submit">Check &amp; record</button></form><a class="backscene" href="#scene">View specimen ↑</a><p id="feedback" role="status"></p></div>
+<p id="status" class="status" role="status"></p>
+</section>
+<section class="notebook" id="notebook"><div class="sectionhead"><div><div class="kicker">Your evidence</div><h2>Lab notebook</h2></div><span id="counter" class="count"></span></div><div id="extra"></div><p id="plan"></p><div id="results"></div><div id="chart"></div>
+<div class="reflect"><label for="notes" id="reflection"></label><textarea id="notes" rows="3" placeholder="Use measurements from your notebook to support your answer."></textarea><details id="guide"><summary>Discuss your findings</summary><p id="discussion"></p></details></div>
+<div class="actions"><button id="csv">Download data (.csv)</button><button id="print">Print lab report</button><button id="fresh">Start fresh</button><span id="saved" class="minor"></span></div></section>
+<aside class="source"><strong>Teaching references</strong><p id="source"></p></aside></main>
+<footer><div class="wrap">eBioLab <span>·</span> Eko Febriadi <span>·</span> Cambridge IGCSE Biology 0610</div></footer><noscript>Enable JavaScript to use this virtual lab.</noscript>
+<script>"use strict";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+})[c]);
+const pick = (rng, a) => a[Math.floor(rng() * a.length)];
+const integer = (rng, lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
+const sample = (rng, n, p) => Array.from({
+  length: n
+}, () => rng() < p).filter(Boolean).length;
+const shuffle = (rng, a) => {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = integer(rng, 0, i);
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+};
+const round = n => Math.round(n * 10) / 10;
+function randomStream(seed) {
+  let x = seed >>> 0;
+  return () => {
+    x = Math.imul(x, 1664525) + 1013904223 >>> 0;
+    return x / 4294967296;
+  };
+}
+const ink = "#214d40",
+  green = "#527e51",
+  lime = "#c4d98c",
+  gold = "#eac16e",
+  rust = "#a75a3d",
+  dark = "#394c40";
+const txt = (x, y, s, size = 14, anchor = "start", color = ink, bold = false) => '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" fill="' + color + '" font-family="Arial,sans-serif" font-size="' + size + '" font-weight="' + (bold ? '700' : '500') + '">' + esc(s) + '</text>';
+const line = (x1, y1, x2, y2, color = ink, width = 1.5, dash = "") => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + color + '" stroke-width="' + width + '" ' + (dash ? 'stroke-dasharray="' + dash + '"' : '') + '/>';
+const rect = (x, y, w, h, fill, r = 0, stroke = "none") => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + fill + '" stroke="' + stroke + '"/>';
+const ellipse = (x, y, rx, ry, fill, stroke = "none", sw = 1) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+const path = (d, fill = "none", stroke = "none", sw = 1) => '<path d="' + d + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/>';
+const group = (x, y, content, scale = 1) => '<g transform="translate(' + x + ' ' + y + ') scale(' + scale + ')">' + content + '</g>';
+const svg = (body, desc, w = 540, h = 285) => '<svg role="img" aria-label="' + esc(desc) + '" viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+const card = (x, y, w, h) => rect(x, y, w, h, "#fffdf3", 10, "#a6bba6");
+function marker(x, y, label) {
+  return ellipse(x, y, 9, 9, "#f6d68c", ink, 1.5) + txt(x, y + 4, label, 12, "middle", ink, true);
+}
+function polyline(points, color, width = 3) {
+  return path(points.map(([x, y], i) => (i ? 'L' : 'M') + x + ' ' + y).join(' '), 'none', color, width);
+}
+function columns(title, labels, nums, unit, histogram = false) {
+  const W = 600,
+    H = 225,
+    L = 48,
+    R = 13,
+    T = 18,
+    B = 60,
+    plotW = W - L - R,
+    plotH = H - T - B;
+  const max = Math.max(1, ...nums),
+    raw = max / 4,
+    power = 10 ** Math.floor(Math.log10(raw)),
+    step = [1, 2, 2.5, 5, 10].find(x => x * power >= raw) * power,
+    top = Math.ceil(max / step) * step;
+  let b = '';
+  for (let y = 0; y < top + step / 100; y += step) {
+    const pos = T + plotH - y / top * plotH;
+    b += line(L, pos, W - R, pos, '#ccd8c9', 1) + txt(L - 6, pos + 4, round(y), 11, 'end');
+  }
+  const slot = plotW / Math.max(1, labels.length);
+  labels.forEach((label, i) => {
+    const h = nums[i] / top * plotH,
+      barWidth = slot * (histogram ? 1 : .62),
+      cx = L + slot * (i + .5);
+    b += rect(cx - barWidth / 2, T + plotH - h, barWidth, h, '#668f66', histogram ? 0 : 2, '#355d49');
+    const parts = String(label).split(' ');
+    let lines = [''];
+    for (const p of parts) {
+      const last = lines.length - 1;
+      if ((lines[last] + ' ' + p).length > Math.max(8, slot / 6.6) && lines[last]) lines.push(p);else lines[last] += (lines[last] ? ' ' : '') + p;
+    }
+    lines.forEach((s, j) => b += txt(cx, T + plotH + 15 + j * 12, s, 10, 'middle'));
+  });
+  b += line(L, T + plotH, W - R, T + plotH, ink);
+  return '<div class="chartbox"><h3>' + esc(title) + '</h3><small>' + esc(unit) + '</small>' + svg(b, labels.map((s, i) => s + ' ' + nums[i]).join(', '), W, H) + '</div>';
+}
+const field = (label, opts) => ({
+  label,
+  opts
+});
+
+const powders = ['Water only', 'Non-biological', 'Biological with protease'];
+const doses = ['No enzyme (water)', '0.5% pectinase', '1.0% pectinase', '1.0% heat-inactivated'];
+const chapter = {
+  num: 21,
+  title: 'Biotechnology and genetic modification',
+  intro: 'Test enzymes in washing powder and fruit juice production, then interpret evidence from a nutritionally modified crop.',
+  cn: '比较洗衣粉中的酶和果汁生产中的酶，并分析营养改良作物的数据。',
+  acts: [{
+    id: 'washing',
+    tab: 'Biological washing',
+    title: 'Measure the removal of a protein stain',
+    question: 'Does adding protease improve washing under the same conditions?',
+    qcn: '在相同洗涤条件下，蛋白酶能否提高蛋白质污渍的去除率？',
+    ref: '21.2.4',
+    book: 'Chapter 20, Experimental Skills 20.1',
+    view: 'Cotton swatches · stain grid',
+    method: 'All 20 squares begin stained with the same protein. Compare matched detergent formulations with and without protease. Keep wash time, agitation and starting stain constant.',
+    mcn: '起初布样的 20 格均有蛋白质污渍。比较基础配方相同、是否含蛋白酶的洗涤剂，保持洗涤时间和搅拌程度相同。',
+    fields: [field('Wash treatment', powders), field('Wash temperature', ['20 °C', '40 °C', '70 °C'])],
+    run: 'Wash for 10 minutes',
+    legend: 'Brown flecked squares retain visible stain. Pale squares meet the model’s clean threshold.',
+    plan: 'Choose one temperature and compare all three washes. Repeat each treatment before comparing means. Then investigate temperature.',
+    pcn: '选定一种温度，比较三种处理并重复，再研究温度的影响。',
+    reflect: 'Which comparison isolates the effect of protease? Use repeat results and suggest a more precise way to assess stain removal.',
+    rcn: '哪组比较能单独检验蛋白酶的作用？引用重复实验结果，并改进测量方法。',
+    guide: 'Compare the two matched detergents at the same temperature. Protease breaks down proteins in the stain. Water alone provides a baseline for washing without detergent. A measured reflectance or colour intensity could detect partial removal. Enzymes in commercial formulations vary in heat tolerance.',
+    cols: ['Wash', 'Temperature (°C)', 'Initially stained', 'Still stained', 'Removed (%)'],
+    graph: {
+      group: [0, 1],
+      y: 4,
+      title: 'Mean stain removal by wash and temperature',
+      unit: 'Stained area removed (%)'
+    },
+    model(v, r) {
+      const [p, t] = v,
+        n = sample(r, 20, [[.09, .14, .18], [.23, .38, .5], [.52, .84, .53]][p][t]),
+        flags = shuffle(r, Array.from({
+          length: 20
+        }, (_, i) => i < n));
+      const swatch = (x, clean) => {
+        let a = rect(x - 9, 75, 191, 155, '#ece4cb', 4, '#9e9270');
+        for (let i = 0; i < 20; i++) {
+          let xx = x + i % 5 * 35,
+            yy = 85 + Math.floor(i / 5) * 33,
+            off = clean && flags[i];
+          a += rect(xx, yy, 31, 28, off ? '#faf6de' : '#b07e5d', 2, '#afa88a');
+          if (!off) a += path('M' + (xx + 7) + ' ' + (yy + 10) + ' l5 2 m3 7 l5 -2 m1 -9 l3 1', 'none', '#805638', 2);
+        }
+        return a;
+      };
+      let a = txt(128, 54, 'Before wash', 16, 'middle', ink, true) + txt(409, 54, 'After wash', 16, 'middle', ink, true) + swatch(42, false) + swatch(322, true) + path('M244 150h50m-9 -7 9 7 -9 7', 'none', green, 2.5) + txt(270, 263, 'Same fabric  /  equal starting stain  /  ten minutes', 13, 'middle');
+      return {
+        art: a,
+        desc: 'Before: 20 stained squares. After: ' + (20 - n) + ' stained and ' + n + ' clean.',
+        ask: 'What percentage of the originally stained squares are now clean?',
+        cn: '原有污渍的方格中，现已干净的占百分之几？',
+        unit: '%',
+        answer: n * 5,
+        hint: 'Divide the number of pale squares after washing by 20, then multiply by 100.',
+        cells: [powders[p], [20, 40, 70][t], 20, 20 - n, n * 5]
+      };
+    }
+  }, {
+    id: 'juice',
+    tab: 'Pectinase and juice',
+    title: 'Read a fruit juice yield',
+    question: 'How does active pectinase affect the volume of juice released from apple pulp?',
+    qcn: '有活性的果胶酶如何影响苹果果肉的出汁量？',
+    ref: '21.2.3',
+    book: 'Chapter 20, section 20.1',
+    adapt: true,
+    view: 'Juice collection · measuring cylinder',
+    method: 'Each batch uses 50 g of the same apple pulp and 5 cm³ of treatment liquid. All batches spend 15 minutes at 35 °C, then drain for the same time. Read the bottom of the meniscus.',
+    mcn: '每组用 50 g 相同果肉和 5 cm³ 处理液，在 35 °C 下作用 15 分钟，并过滤相同时间。读取凹液面最低点。',
+    fields: [field('Treatment solution', doses)],
+    run: 'Collect filtered juice',
+    legend: 'The cylinder is graduated in 1 cm³ divisions. Read at eye level.',
+    plan: 'Compare water, two active enzyme concentrations and heat-inactivated enzyme. Take three readings per treatment and compare the mean volumes.',
+    pcn: '比较水、两种活性酶浓度及加热失活酶。各组重复三次，比较平均体积。',
+    reflect: 'Which results support an effect of active enzyme? Explain how pectinase changes juice yield.',
+    rcn: '哪些结果支持活性酶起作用？解释果胶酶影响出汁量的原因。',
+    guide: 'Pectin helps bind plant cells together in fruit tissue. Pectinase breaks down pectin, allowing juice to drain more readily. The water control accounts for added liquid. Compare active and heat-inactivated solutions at the same nominal concentration.',
+    cols: ['Treatment', 'Pulp (g)', 'Volume (cm³)'],
+    graph: {
+      group: 0,
+      y: 2,
+      title: 'Mean collected juice volume',
+      unit: 'Juice yield (cm³)'
+    },
+    model(v, r) {
+      const n = [17, 25, 31, 17][v[0]] + integer(r, -2, 2),
+        y = 233 - n * 4.4;
+      let a = path('M185 46 Q168 44 171 55 L184 71 V233 Q184 242 194 242 H293 Q304 242 304 232 V51 Q304 44 296 44Z', '#f6fbef', '#6d9183', 2) + path('M186 ' + (y - 5) + ' Q242 ' + (y + 5) + ' 302 ' + (y - 5) + ' V232 Q302 238 295 238 H194 Q186 238 186 232Z', '#e5b454', '#ac8241', 1.5) + rect(173, 245, 142, 8, '#becfc0', 4, '#7f9886');
+      for (let i = 0; i <= 40; i++) {
+        let yy = 233 - i * 4.4;
+        a += line(303, yy, 303 - (i % 5 === 0 ? 20 : 9), yy, '#486459', i % 5 === 0 ? 1.5 : .8);
+        if (i % 5 === 0) a += txt(313, yy + 4, i, 13);
+      }
+      a += line(239, y, 282, y, rust, 1.3, '4 3') + txt(352, 103, 'Scale', 14, 'start', ink, true) + txt(352, 126, '1 cm³ per division', 13) + txt(242, 275, 'Filtered apple juice', 13, 'middle');
+      return {
+        art: a,
+        desc: 'The bottom of the meniscus aligns with division ' + n + ' on a cylinder with 1 cm³ divisions.',
+        ask: 'What volume of juice did you collect?',
+        cn: '收集到的果汁体积是多少？',
+        unit: 'cm³',
+        answer: n,
+        hint: 'Start at the nearest lower numbered graduation, then count the 1 cm³ divisions to the lowest point of the curved surface.',
+        cells: [doses[v[0]], 50, n]
+      };
+    }
+  }, {
+    id: 'rice',
+    tab: 'Nutritional modification',
+    title: 'Compare two rice grain samples',
+    question: 'Does a nutritionally modified rice line contain more beta-carotene in the edible grain?',
+    qcn: '营养改良水稻的可食用米粒中是否含有更多的 β-胡萝卜素？',
+    ref: '21.3.2(d)',
+    book: 'Chapter 20, section 20.2',
+    adapt: true,
+    view: 'Harvest samples · nutrient assay',
+    method: 'Compare an unmodified line and a modified line grown side by side. Read the paired laboratory measurements on the same dry-mass basis. The assay values are simulated.',
+    mcn: '比较在同一地块种植的普通品系和改良品系。读取按相同干质量表示的模拟检测值。',
+    fields: [field('Matched field plot', ['North plot', 'East plot', 'South plot'])],
+    run: 'Analyse paired samples',
+    legend: 'Colour identifies the two sample groups. Use the assay values for a quantitative comparison.',
+    plan: 'Compare paired samples from each plot. Repeat measurements to see how much results vary.',
+    pcn: '比较各地块的成对样本并重复测量，观察结果的变异。',
+    reflect: 'What claim about the rice do these data support? What further evidence would be needed to judge its effect on human nutrition?',
+    rcn: '数据支持关于水稻的哪项结论？评估其对人体营养的影响还需要什么证据？',
+    guide: 'The model compares beta-carotene concentration in the edible grain of two lines. Beta-carotene is a precursor of vitamin A. Evidence about intake, retention after cooking and absorption would be needed to judge dietary effects.',
+    cols: ['Plot', 'Unmodified (µg/g)', 'Modified (µg/g)', 'Difference (µg/g)'],
+    model(v, r) {
+      const a = 0,
+        b = round([10.2, 12.4, 11.6][v[0]] + integer(r, -5, 5) / 10);
+      let art = '';
+      [a, b].forEach((val, i) => {
+        const x = 35 + i * 245;
+        art += card(x, 40, 222, 202) + txt(x + 111, 68, i ? 'Modified line' : 'Unmodified line', 16, 'middle', ink, true) + ellipse(x + 111, 137, 84, 45, '#d9ddc9', '#9aab96');
+        for (let j = 0; j < 15; j++) {
+          const gx = x + 59 + j % 5 * 26 + integer(r, -4, 4),
+            gy = 117 + Math.floor(j / 5) * 17 + integer(r, -3, 3);
+          art += '<g transform="rotate(-28 ' + gx + ' ' + gy + ')">' + ellipse(gx, gy, 12, 4.5, i ? '#e5bb5f' : '#fffae5', '#9f936e', .8) + '</g>';
+        }
+        art += txt(x + 111, 212, val.toFixed(1) + ' µg/g', 22, 'middle', ink, true);
+      });
+      return {
+        art,
+        desc: 'Unmodified rice ' + a.toFixed(1) + ' and modified rice ' + b.toFixed(1) + ' micrograms of beta-carotene per gram of dry grain.',
+        ask: 'How much higher is beta-carotene concentration in the modified sample?',
+        cn: '改良米粒的 β-胡萝卜素浓度高出多少？',
+        unit: 'µg/g dry grain',
+        answer: round(b - a),
+        hint: 'Subtract the unmodified sample concentration from the modified sample concentration.',
+        cells: [['North', 'East', 'South'][v[0]], a.toFixed(1), b.toFixed(1), round(b - a).toFixed(1)]
+      };
+    }
+  }]
+};
+
+const key = 'ebiolab.0610.v1.topic' + chapter.num;
+let state = {
+    tab: 0,
+    acts: {}
+  },
+  canSave = true;
+try {
+  const old = JSON.parse(localStorage.getItem(key));
+  if (old && typeof old.acts === 'object' && old.acts) state = old;
+} catch {}
+let chinese = false;
+try {
+  chinese = localStorage.getItem('igcse_zh') !== '0';
+} catch {
+  chinese = true;
+}
+let active = Number.isInteger(state.tab) && chapter.acts[state.tab] ? state.tab : 0,
+  exhibit;
+function bi(en, cn) {
+  return esc(en) + (cn && chinese ? '<span lang="zh-Hans" class="zh">' + esc(cn) + '</span>' : '');
+}
+function experiment() {
+  return chapter.acts[active];
+}
+function book() {
+  const a = experiment();
+  if (!state.acts[a.id]) state.acts[a.id] = {
+    rows: [],
+    notes: '',
+    v: a.fields.map(() => 0),
+    pending: null
+  };
+  return state.acts[a.id];
+}
+function persist() {
+  state.tab = active;
+  try {
+    localStorage.setItem(key, JSON.stringify(state));
+    canSave = true;
+  } catch {
+    canSave = false;
+  }
+  $('saved').textContent = canSave ? 'Saved on this device.' : 'Session only. Download or print to keep your work.';
+}
+function preview() {
+  const a = experiment(),
+    b = book(),
+    pending = b.pending;
+  exhibit = a.model(b.v, randomStream(pending ? pending.seed : 314159));
+  $('scene').innerHTML = svg(exhibit.art, exhibit.desc);
+  $('legend').textContent = exhibit.legend || a.legend;
+  $('viewname').textContent = a.view + ' · ' + (pending ? 'Observation' : 'Preview');
+  $('reading').hidden = !pending;
+  if (!pending) return;
+  $('prompt').innerHTML = bi(exhibit.ask, exhibit.cn);
+  const choices = exhibit.choices;
+  $('answerfield').innerHTML = choices ? '<select id="answer" required><option value="">Choose an answer</option>' + choices.map((s, i) => '<option value="' + i + '">' + esc(s) + '</option>').join('') + '</select>' : '<input id="answer" aria-describedby="unit" type="number" inputmode="decimal" step="any" required> <span id="unit">' + esc(exhibit.unit || '') + '</span>';
+}
+function render(keepFocus = false) {
+  const a = experiment(),
+    b = book();
+  $('lang').setAttribute('aria-pressed', String(chinese));
+  $('intro').innerHTML = bi(chapter.intro, chapter.cn);
+  $('tabs').innerHTML = chapter.acts.map((x, i) => '<button type="button" data-tab="' + i + '" aria-current="' + (active === i) + '">' + esc(x.tab) + '</button>').join('');
+  $('ref').textContent = 'Investigation ' + (active + 1) + ' / ' + chapter.acts.length + '   ·   0610 ' + a.ref;
+  $('activity').textContent = a.title;
+  $('question').innerHTML = bi(a.question, a.qcn);
+  $('method').innerHTML = bi(a.method, a.mcn);
+  $('settings').innerHTML = a.fields.map((f, i) => '<label class="field"><span>' + esc(f.label) + '</span><select data-field="' + i + '">' + f.opts.map((v, j) => '<option value="' + j + '" ' + (b.v[i] === j ? 'selected' : '') + '>' + esc(v) + '</option>').join('') + '</select></label>').join('');
+  $('run').textContent = a.run;
+  $('run').disabled = !!b.pending;
+  $('runhint').textContent = b.pending ? 'Record this observation, or change the setup to start again.' : 'The preview shows how to read the model.';
+  $('plan').innerHTML = bi(a.plan, a.pcn);
+  $('reflection').innerHTML = bi(a.reflect, a.rcn);
+  $('notes').value = b.notes || '';
+  $('discussion').textContent = a.guide;
+  $('source').textContent = 'Cambridge IGCSE Biology 0610 (2026–2028), section ' + a.ref + '. Jones & Jones, Biology for Cambridge IGCSE, ' + a.book + '. ' + (a.adapt ? 'Original simulation linked to the chapter content.' : 'Virtual adaptation with original diagrams and simulated observations.');
+  $('feedback').textContent = '';
+  $('status').textContent = '';
+  $('guide').open = false;
+  preview();
+  results();
+  persist();
+  if (keepFocus) $('tabs').querySelector('[aria-current=true]').focus();
+}
+function results() {
+  const a = experiment(),
+    b = book(),
+    rows = b.rows;
+  $('counter').textContent = rows.length + ' ' + (rows.length === 1 ? 'record' : 'records');
+  $('csv').disabled = !rows.length;
+  $('results').innerHTML = rows.length ? '<div class="tablewrap"><table><thead><tr><th scope="col">Trial</th>' + a.cols.map(c => '<th scope="col">' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' + rows.map((r, i) => '<tr><th scope="row">' + (i + 1) + '</th>' + r.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' : '<p class="empty">Run the investigation and record an observation to start your table.</p>';
+  $('extra').innerHTML = a.id === 'cross' && rows.length ? punnett(rows[rows.length - 1][0].split(' × ')) : '';
+  $('fresh').disabled = !rows.length && !b.notes && !b.pending;
+  let chart = '';
+  if (rows.length && a.graph) {
+    if (a.graph.hist) {
+      const edges = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5],
+        values = rows.map(r => Number(r[0])),
+        counts = edges.map(x => values.filter(v => v >= x && v < x + .5).length);
+      chart = columns('Distribution of measured lengths', edges.map(x => x.toFixed(1) + '–' + (x + .4).toFixed(1)), counts, 'Frequency (individuals) · Finger length (cm), measured to 0.1 cm', true) + '<p class="minor">Sample mean = ' + (values.reduce((x, y) => x + y, 0) / values.length).toFixed(2) + ' cm.</p>';
+    } else {
+      const g = a.graph,
+        groups = new Map();
+      rows.forEach(r => {
+        const k = (Array.isArray(g.group) ? g.group : [g.group]).map(i => r[i]).join(' / ');
+        groups.set(k, [...(groups.get(k) || []), Number(r[g.y])]);
+      });
+      const means = [...groups].map(([label, values]) => [label, round(values.reduce((x, y) => x + y, 0) / values.length)]);
+      const peak = Math.max(1, ...means.map(pair => pair[1]));
+      chart = '<div class="chartbox"><h3>' + esc(g.title) + '</h3><small>' + esc(g.unit) + '</small><div class="meanbars">' + means.map(([label, value]) => '<div class="meanrow"><span>' + esc(label) + '</span><span aria-hidden="true" class="meantrack"><i style="width:' + value / peak * 100 + '%"></i></span><strong>' + esc(value) + '</strong></div>').join('') + '</div></div>';
+    }
+  }
+  $('chart').innerHTML = chart;
+}
+$('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-tab]');
+  if (btn) {
+    active = Number(btn.dataset.tab);
+    render(true);
+  }
+});
+$('settings').addEventListener('change', e => {
+  if (!e.target.matches('select')) return;
+  const i = Number(e.target.dataset.field);
+  book().v[i] = Number(e.target.value);
+  book().pending = null;
+  render();
+  $('settings').querySelector('[data-field="' + i + '"]').focus();
+});
+$('lang').addEventListener('click', () => {
+  chinese = !chinese;
+  try {
+    localStorage.setItem('igcse_zh', chinese ? '1' : '0');
+  } catch {}
+  render();
+});
+$('run').addEventListener('click', () => {
+  book().pending = {
+    seed: Math.floor(Math.random() * 4294967296)
+  };
+  render();
+  $('answer').focus();
+});
+$('check').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!book().pending) return;
+  const raw = $('answer').value;
+  if (raw === '') return;
+  if (Math.abs(Number(raw) - exhibit.answer) > (exhibit.tol ?? 0.00001)) {
+    $('feedback').className = 'error';
+    $('feedback').textContent = exhibit.hint;
+    $('answer').focus();
+    return;
+  }
+  const cells = exhibit.cells;
+  book().rows.push(cells);
+  book().pending = null;
+  persist();
+  $('reading').hidden = true;
+  $('run').disabled = false;
+  $('runhint').textContent = 'Repeat this setup or change one variable.';
+  $('viewname').textContent = experiment().view + ' · Recorded';
+  $('status').textContent = 'Recorded trial ' + book().rows.length + '. ' + (exhibit.after || 'Your result is in the notebook.');
+  results();
+  $('run').focus();
+});
+$('notes').addEventListener('input', e => {
+  book().notes = e.target.value;
+  $('fresh').disabled = !book().rows.length && !book().notes && !book().pending;
+  persist();
+});
+$('csv').addEventListener('click', () => {
+  const a = experiment();
+  const lines = [['Trial', ...a.cols], ...book().rows.map((r, i) => [i + 1, ...r])];
+  const csv = '\ufeff' + lines.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], {
+    type: 'text/csv;charset=utf-8'
+  }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'ebiolab-' + chapter.num + '-' + a.id + '.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+});
+$('fresh').addEventListener('click', () => {
+  if (window.confirm('Clear the observations and notes for this investigation on this device? Download or print them first if you need a copy.')) {
+    delete state.acts[experiment().id];
+    render();
+    $('run').focus();
+  }
+});
+function printNote() {
+  let note = document.querySelector('.printnote');
+  if (!note) {
+    note = document.createElement('p');
+    note.className = 'printnote';
+    $('notes').after(note);
+  }
+  note.textContent = book().notes || '—';
+}
+window.addEventListener('beforeprint', printNote);
+$('print').addEventListener('click', () => {
+  printNote();
+  window.print();
+});
+render();
+</script><!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "08817fe8aec448028e493de985994bad"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</body></html>
