@@ -165,24 +165,24 @@ header:has(>.lab-home){display:flex;justify-content:space-between;align-items:ce
 </main>
 <footer>Eko Febriadi · IGCSE Biology 0610 · Chapter 8 Transport in Plants · simulated results for learning · coursebook figures used for class teaching</footer>
 <script>
-const $=id=>document.getElementById(id);
+const labById=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem('tp8_'+k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem('tp8_'+k,v)}catch(e){}}};
 const STATIONS=[["start", "Start"], ["xp", "Xylem & phloem"], ["water", "Water uptake"], ["e81", "8.1 Celery + dye"], ["leaves", "Covered leaves"], ["e82", "8.2 Potometer"], ["trans", "Translocation"], ["quiz", "Quiz"], ["results", "Results"]];
-const S={};
-function setScore(k,got,max,done){S[k]={got,max,done:!!done};upd()}
-function upd(){let g=0,m=0;Object.values(S).forEach(v=>{g+=v.got;m+=v.max});$('tot').textContent=g;$('max').textContent=m;drawNav()}
+const labState={};
+function setScore(k,got,max,done){labState[k]={got,max,done:!!done};upd()}
+function upd(){let g=0,m=0;Object.values(labState).forEach(v=>{g+=v.got;m+=v.max});labById('tot').textContent=g;labById('max').textContent=m;drawNav()}
 let cur='start';
 const STK={"xp": ["root", "stem", "xpq"], "water": ["tip", "path", "wq"], "e81": ["m81", "t81", "q81"], "leaves": ["p84", "q84"], "e82": ["t82", "q82"], "trans": ["ss", "ring", "tq"], "quiz": ["quiz"]};
-function stDone(k){const ks=STK[k];return ks&&ks.every(x=>S[x]&&S[x].done)}
-function drawNav(){$('nav').innerHTML=STATIONS.map(([k,n])=>`<button class="${k==cur?'on':''}" onclick="go('${k}')">${n}${stDone(k)?'<span class=tick>✔</span>':''}</button>`).join('')}
+function stDone(k){const ks=STK[k];return ks&&ks.every(x=>labState[x]&&labState[x].done)}
+function drawNav(){labById('nav').innerHTML=STATIONS.map(([k,n])=>`<button class="${k==cur?'on':''}" onclick="go('${k}')">${n}${stDone(k)?'<span class=tick>✔</span>':''}</button>`).join('')}
 function go(k){cur=k;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='s-'+k));drawNav();window.scrollTo({top:0,behavior:'smooth'});if(k=='results')showResults();if(window.onGo)onGo(k)}
-['sname','sclass','temail'].forEach(id=>{$(id).value=store.get(id);$(id).oninput=()=>{store.set(id,$(id).value)}});
-function fb(id,cls,html){const e=$(id);e.className='fb show '+cls;e.innerHTML=html}
+['sname','sclass','temail'].forEach(id=>{labById(id).value=store.get(id);labById(id).oninput=()=>{store.set(id,labById(id).value)}});
+function fb(id,cls,html){const e=labById(id);e.className='fb show '+cls;e.innerHTML=html}
 function shuffle(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1])}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
 
 /* ---------- MCQ ---------- */
-function mcq(container,key,qs){const c=$(container);c.innerHTML='';let got=0,ans=0;setScore(key,0,qs.length,false);
+function mcq(container,key,qs){const c=labById(container);c.innerHTML='';let got=0,ans=0;setScore(key,0,qs.length,false);
  qs.forEach((q,qi)=>{const w=document.createElement('div');w.style.margin='10px 0';w.innerHTML=`<div><b style="color:var(--pur)">${q.n||qi+1}</b>&nbsp; ${q.q}</div>`;
   const opts=q.o.map((o,i)=>[o,i]);(q.keep?opts:shuffle(opts)).forEach(([o,i])=>{const b=document.createElement('button');b.className='opt';b.innerHTML=o;b.dataset.i=i;
    b.onclick=()=>{if(w.dataset.done)return;w.dataset.done=1;ans++;const ok=i==q.a;if(ok)got++;b.classList.add(ok?'ok':'bad');
@@ -191,13 +191,13 @@ function mcq(container,key,qs){const c=$(container);c.innerHTML='';let got=0,ans
 
 /* ---------- method steps (ordered) ---------- */
 // steps: [{t:text, unsafeIf:fn->msg}], onStep(i) called when correct step i done
-function method(olId,key,steps,onStep,fbId,check){const ol=$(olId);ol.innerHTML='';let next=0,got=0,tried={};setScore(key,0,steps.length,false);
+function method(olId,key,steps,onStep,fbId,check){const ol=labById(olId);ol.innerHTML='';let next=0,got=0,tried={};setScore(key,0,steps.length,false);
  const order=shuffle(steps.map((s,i)=>i));
  order.forEach(i=>{const li=document.createElement('li');li.className='step';li.innerHTML=`<span class="n"></span><span>${steps[i].t}</span>`;li.dataset.i=i;
   li.onclick=async()=>{if(li.classList.contains('done')||ol.dataset.busy)return;
    if(check){const m=check(i,next);if(m){tried[i]=1;fb(fbId,'bad',m);return}}
    if(i==next){ol.dataset.busy=1;li.classList.add('done');li.querySelector('.n').textContent=(next+1);if(!tried[i])got++;next++;
-     setScore(key,got,steps.length,next==steps.length);$(fbId).className='fb';
+     setScore(key,got,steps.length,next==steps.length);labById(fbId).className='fb';
      await onStep(i);delete ol.dataset.busy;
      // move done steps to top in order
      const done=[...ol.querySelectorAll('.step.done')].sort((a,b)=>a.querySelector('.n').textContent-b.querySelector('.n').textContent);done.forEach(d=>ol.insertBefore(d,ol.querySelector('.step:not(.done)')));
@@ -226,20 +226,20 @@ function cross(x,X,Y){x.strokeStyle='#56398A';x.lineWidth=2;x.beginPath();x.move
 
 /* ---------- generic drag/tap labelling ---------- */
 const LS={};
-function initLabel(k,items){const b=$('board-'+k);b.querySelectorAll('.dz').forEach(e=>e.remove());LS[k]={sel:null,done:{},first:{},got:0,items};
+function initLabel(k,items){const b=labById('board-'+k);b.querySelectorAll('.dz').forEach(e=>e.remove());LS[k]={sel:null,done:{},first:{},got:0,items};
  items.forEach(([name,lx,ly],i)=>{const z=document.createElement('div');z.className='dz';z.style.left=lx*100+'%';z.style.top=ly*100+'%';z.textContent='?';z.dataset.ans=name;z.dataset.i=i;
   z.onclick=()=>dropOn(k,z);z.ondragover=e=>e.preventDefault();z.ondrop=e=>{e.preventDefault();dropOn(k,z)};b.appendChild(z)});
- const bank=$('bank-'+k);bank.innerHTML='';shuffle([...new Set(items.map(x=>x[0]))]).forEach(n=>{const c=document.createElement('span');c.className='chip';c.textContent=n;c.draggable=true;
+ const bank=labById('bank-'+k);bank.innerHTML='';shuffle([...new Set(items.map(x=>x[0]))]).forEach(n=>{const c=document.createElement('span');c.className='chip';c.textContent=n;c.draggable=true;
   c.onclick=()=>{bank.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');LS[k].sel=c};c.ondragstart=()=>{LS[k].sel=c};bank.appendChild(c)});
- setScore(k,0,items.length,false);const f=$('fb-'+k);if(f)f.className='fb'}
+ setScore(k,0,items.length,false);const f=labById('fb-'+k);if(f)f.className='fb'}
 function dropOn(k,z){const st=LS[k];if(!st.sel||z.classList.contains('ok'))return;const i=z.dataset.i;
  if(st.sel.textContent==z.dataset.ans){z.textContent=z.dataset.ans;z.className='dz ok';st.sel.classList.add('used');st.sel=null;if(!(i in st.first)){st.first[i]=1;st.got++}st.done[i]=1}
  else{st.first[i]=0;z.classList.remove('bad');void z.offsetWidth;z.classList.add('bad')}
  const n=Object.keys(st.done).length,N=st.items.length;setScore(k,st.got,N,n==N);if(n==N)fb('fb-'+k,'ok',`All labelled! First-try score: <b>${st.got}/${N}</b>.`)}
 /* ---------- sorting into bins ---------- */
-function sorter(key,bankId,binIds,cards,fbId){let sel=null,got=0,n=0;setScore(key,0,cards.length,false);const bank=$(bankId);bank.innerHTML='';
- binIds.forEach(([bid,code])=>{const b=$(bid);b.querySelectorAll('.chip').forEach(c=>c.remove());const put=()=>{if(!sel)return;const c=sel;sel=null;const ok=c.dataset.k==code;n++;if(ok)got++;
-   const t=document.createElement('span');t.className='chip';t.style.background=ok?'#DCFCE7':'#FEE2E2';t.textContent=(ok?'✔ ':'✘ ')+c.textContent;const dest=binIds.find(x=>x[1]==c.dataset.k)[0];$(dest).appendChild(t);c.remove();
+function sorter(key,bankId,binIds,cards,fbId){let sel=null,got=0,n=0;setScore(key,0,cards.length,false);const bank=labById(bankId);bank.innerHTML='';
+ binIds.forEach(([bid,code])=>{const b=labById(bid);b.querySelectorAll('.chip').forEach(c=>c.remove());const put=()=>{if(!sel)return;const c=sel;sel=null;const ok=c.dataset.k==code;n++;if(ok)got++;
+   const t=document.createElement('span');t.className='chip';t.style.background=ok?'#DCFCE7':'#FEE2E2';t.textContent=(ok?'✔ ':'✘ ')+c.textContent;const dest=binIds.find(x=>x[1]==c.dataset.k)[0];labById(dest).appendChild(t);c.remove();
    setScore(key,got,cards.length,n==cards.length);if(n==cards.length)fb(fbId,got==cards.length?'ok':'bad',`Score: <b>${got}/${cards.length}</b>. Wrong cards were moved to the correct box.`)};
   b.onclick=put;b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();put()}});
  shuffle(cards).forEach(([t,k])=>{const c=document.createElement('span');c.className='chip';c.textContent=t;c.dataset.k=k;c.draggable=true;c.onclick=e=>{e.stopPropagation();bank.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');sel=c};c.ondragstart=()=>sel=c;bank.appendChild(c)})}
@@ -277,7 +277,7 @@ function draw81(){const s=c81;const red=Math.min(1,s.t);let h='';
   h+=lbl(372,215,420,165,'red dots = xylem')+`<path d="M250,95 L430,90 L430,108 L250,112Z" fill="#A3E635" stroke="#4D7C0F" stroke-width="2"/><line x1="250" y1="100" x2="430" y2="96" stroke="#E11D48" stroke-width="2"/><line x1="250" y1="106" x2="430" y2="102" stroke="#E11D48" stroke-width="2"/>`+[[-1,0],[1,0],[-1,1],[1,1]].map(([sd,k])=>`<ellipse cx="${458+k*30}" cy="${99+sd*22}" rx="32" ry="12" fill="#65A30D" transform="rotate(${sd*25} ${458+k*30} ${99+sd*22})"/><line x1="${430+k*30}" y1="99" x2="${484+k*30}" y2="${99+sd*30}" stroke="#E11D48" stroke-width="2"/>`).join('')+`<text x="250" y="75" font-size="13">rest of the stalk: red veins in the leaves</text>`+`<text x="370" y="310" text-anchor="middle" font-size="13">slice of the stalk on a white tile</text>`}
  if(s.lens)h+=`<circle cx="370" cy="225" r="70" fill="none" stroke="#334" stroke-width="6"/><line x1="420" y1="275" x2="470" y2="325" stroke="#7C2D12" stroke-width="12"/>`;
  if(s.t>0&&!s.cut)h+=`<text x="300" y="60" font-size="18" font-weight="700">${Math.round(60*Math.min(1,s.t))} min</text>`;
- $('svg81').innerHTML=h}
+ labById('svg81').innerHTML=h}
 draw81();
 method('m81','m81',[
  {t:'Put the celery stalk into the beaker of water containing eosin dye.'},
@@ -291,10 +291,10 @@ method('m81','m81',[
  if(i==3){s.lens=true;draw81();fb('fb-81','neu','You can see red dots arranged in a <b>ring near the outer edge</b> of the stalk.')}
  if(i==4){s.lens=false;draw81()}},'fb-81');
 const RATE81={10:2.0,20:3.5,30:5.5,40:7.0};const T81={};
-async function run81(){const T=$('temp81').value;if(T81[T]){fb('fb-81t','bad','You already did '+T+' °C. Choose another temperature.');return}$('run81').disabled=true;await sleep(900);
- const v=Math.round((RATE81[T]+(Math.random()-.5)*0.6)*2)/2;T81[T]=v;const tb=$('tab81');while(tb.rows.length>1)tb.deleteRow(1);
+async function run81(){const T=labById('temp81').value;if(T81[T]){fb('fb-81t','bad','You already did '+T+' °C. Choose another temperature.');return}labById('run81').disabled=true;await sleep(900);
+ const v=Math.round((RATE81[T]+(Math.random()-.5)*0.6)*2)/2;T81[T]=v;const tb=labById('tab81');while(tb.rows.length>1)tb.deleteRow(1);
  Object.keys(T81).map(Number).sort((a,b)=>a-b).forEach(t=>{const r=tb.insertRow();r.innerHTML=`<td>${t}</td><td>${T81[t].toFixed(1)}</td>`});
- const n=Object.keys(T81).length;setScore('t81',n,4,n==4);$('run81').disabled=false;fb('fb-81t',n==4?'ok':'neu',n==4?'All four done. <b>As temperature increases, the dye moves further in 30 minutes</b> – water moves up faster.':`${T} °C: ${v.toFixed(1)} cm.`)}
+ const n=Object.keys(T81).length;setScore('t81',n,4,n==4);labById('run81').disabled=false;fb('fb-81t',n==4?'ok':'neu',n==4?'All four done. <b>As temperature increases, the dye moves further in 30 minutes</b> – water moves up faster.':`${T} °C: ${v.toFixed(1)} cm.`)}
 setScore('t81',0,4,false);
 mcq('q81','q81',[
  {q:'Which tissue contains the dye?',o:['xylem','phloem','epidermis','cortex'],a:0,e:'The dye travels with the water, which moves in xylem.'},
@@ -311,13 +311,13 @@ function draw84(){let h=`<line x1="20" y1="30" x2="520" y2="30" stroke="#64748B"
   if(id=='Q'||id=='R')h+=`<text x="${x}" y="244" text-anchor="middle" font-size="11" fill="#92400E">lower: jelly</text>`;
   h+=`<text x="${x}" y="272" text-anchor="middle" font-size="18" font-weight="700">${id}</text>`;
   if(t84>0)h+=`<text x="${x}" y="300" text-anchor="middle" font-size="13">mass lost: ${(loss*t84).toFixed(1)}%</text>`});
- $('svg84').innerHTML=h}
+ labById('svg84').innerHTML=h}
 draw84();
-(function(){const c=$('pred84');c.innerHTML='<p><b>Predict:</b> rank the leaves from MOST mass lost (1) to LEAST (4). 1 mark each.</p>';LV.forEach(([id,desc])=>{const d=document.createElement('div');d.className='row sans';d.innerHTML=`<b style="width:20px">${id}</b><span style="width:170px">${desc}</span><select data-id="${id}" style="width:auto"><option value="">rank…</option><option>1</option><option>2</option><option>3</option><option>4</option></select>`;c.appendChild(d)});
- c.querySelectorAll('select').forEach(s=>s.onchange=()=>{$('run84').disabled=![...c.querySelectorAll('select')].every(x=>x.value)})})();
+(function(){const c=labById('pred84');c.innerHTML='<p><b>Predict:</b> rank the leaves from MOST mass lost (1) to LEAST (4). 1 mark each.</p>';LV.forEach(([id,desc])=>{const d=document.createElement('div');d.className='row sans';d.innerHTML=`<b style="width:20px">${id}</b><span style="width:170px">${desc}</span><select data-id="${id}" style="width:auto"><option value="">rank…</option><option>1</option><option>2</option><option>3</option><option>4</option></select>`;c.appendChild(d)});
+ c.querySelectorAll('select').forEach(s=>s.onchange=()=>{labById('run84').disabled=![...c.querySelectorAll('select')].every(x=>x.value)})})();
 setScore('p84',0,4,false);
-async function run84(){$('run84').disabled=true;$('pred84').querySelectorAll('select').forEach(s=>s.disabled=true);await anim(3000,p=>{t84=p;$('tm84').textContent=Math.round(60*p)+' min';draw84()});
- const ANS={S:'1',P:'2',Q:'3',R:'4'};let got=0;const L=[];$('pred84').querySelectorAll('select').forEach(s=>{const ok=s.value==ANS[s.dataset.id];if(ok)got++;L.push(`${s.dataset.id}: you said ${s.value}, actual ${ANS[s.dataset.id]} ${ok?'✔':'✘'}`)});
+async function run84(){labById('run84').disabled=true;labById('pred84').querySelectorAll('select').forEach(s=>s.disabled=true);await anim(3000,p=>{t84=p;labById('tm84').textContent=Math.round(60*p)+' min';draw84()});
+ const ANS={S:'1',P:'2',Q:'3',R:'4'};let got=0;const L=[];labById('pred84').querySelectorAll('select').forEach(s=>{const ok=s.value==ANS[s.dataset.id];if(ok)got++;L.push(`${s.dataset.id}: you said ${s.value}, actual ${ANS[s.dataset.id]} ${ok?'✔':'✘'}`)});
  setScore('p84',got,4,true);fb('fb-84',got==4?'ok':'bad',L.join('<br>')+`<br>Prediction score <b>${got}/4</b>. Order of mass lost (least → most): <b>R, Q, P, S</b>.`)}
 mcq('q84','q84',[
  {q:'Which shows the leaves in order of INCREASING loss of mass?',o:['R, Q, P, S','S, P, Q, R','R, P, Q, S','Q, R, S, P'],a:0,e:'Coursebook exam-style Q4: C.'},
@@ -326,7 +326,7 @@ mcq('q84','q84',[
 
 /* ---------- 8.2 potometer ---------- */
 const RATE82={still:1.6,fan:3.4,cold:0.6,bag:0.5};const CN={still:'still air, 20 °C',fan:'fan, 20 °C',cold:'refrigerator, 5 °C',bag:'plastic bag (humid)'};const R82={};let pos82=10,run82on=false,fanA=0;
-function draw82(){const c=$('cv82'),x=c.getContext('2d');x.clearRect(0,0,900,420);const cond=$('cond82').value;
+function draw82(){const c=labById('cv82'),x=c.getContext('2d');x.clearRect(0,0,900,420);const cond=labById('cond82').value;
  x.fillStyle=cond=='cold'?'#E0F2FE':'#fff';x.fillRect(0,0,900,420);x.fillStyle='#E7E1D6';x.fillRect(0,380,900,40);
  // shoot
  x.strokeStyle='#4D7C0F';x.lineWidth=7;x.beginPath();x.moveTo(140,210);x.lineTo(140,40);x.stroke();
@@ -345,12 +345,12 @@ function draw82(){const c=$('cv82'),x=c.getContext('2d');x.clearRect(0,0,900,420
  if(cond=='fan'){x.save();x.translate(420,110);x.strokeStyle='#64748B';x.lineWidth=3;x.beginPath();x.arc(0,0,42,0,7);x.stroke();for(let b=0;b<3;b++){x.fillStyle='#94A3B8';x.beginPath();x.moveTo(0,0);x.arc(0,0,38,fanA+b*2.09,fanA+b*2.09+0.9);x.fill()}x.restore();x.fillStyle='#64748B';x.fillRect(416,152,8,60)}
  if(cond=='cold'){x.fillStyle='#0369A1';x.font='bold 16px Segoe UI';x.fillText('5 °C (refrigerator)',600,40)}
  x.fillStyle='#333';x.font='13px Segoe UI';x.fillText('leafy shoot',20,40);x.fillText('airtight seal',30,225);x.fillText('reservoir',630,200);x.fillText('capillary tube',420,312);x.fillText('scale reads distance moved towards the plant',300,400)}
-draw82();$('cond82').onchange=()=>{pos82=0;draw82()};
-async function run82(){if(run82on)return;const cond=$('cond82').value;if(R82[cond]){fb('fb-82','bad','You already recorded this condition. Choose another.');return}run82on=true;$('run82').disabled=true;
+draw82();labById('cond82').onchange=()=>{pos82=0;draw82()};
+async function run82(){if(run82on)return;const cond=labById('cond82').value;if(R82[cond]){fb('fb-82','bad','You already recorded this condition. Choose another.');return}run82on=true;labById('run82').disabled=true;
  const start=Math.round(5+Math.random()*8),rate=RATE82[cond];const reads=[];for(let t=0;t<=10;t+=2){reads.push(Math.round(start+rate*t+(t?(Math.random()-.5)*0.8:0)))}
- const t0=performance.now(),D=7000;await new Promise(r=>{function f(t){const p=Math.min(1,(t-t0)/D);const tm=p*10;$('tm82').textContent=tm.toFixed(1)+' min';const k=Math.min(4,Math.floor(tm/2));pos82=reads[k]+(reads[k+1]-reads[k])*((tm%2)/2||0);if(p>=1)pos82=reads[5];fanA+=0.3;draw82();if(p<1)requestAnimationFrame(f);else r()}requestAnimationFrame(f)});
- R82[cond]={reads,ok:null};tab82();run82on=false;$('run82').disabled=false;fb('fb-82','neu',`Readings recorded for ${CN[cond]}. Now type the mean rate.`)}
-function tab82(){const t=$('tab82');while(t.rows.length>1)t.deleteRow(1);Object.keys(R82).forEach(c=>{const r=t.insertRow();const R=R82[c];r.innerHTML=`<td>${CN[c]}</td>`+R.reads.map(v=>`<td>${v}</td>`).join('')+`<td><input type="number" step="0.1" data-c="${c}" value="${R.v??''}"></td>`;
+ const t0=performance.now(),D=7000;await new Promise(r=>{function f(t){const p=Math.min(1,(t-t0)/D);const tm=p*10;labById('tm82').textContent=tm.toFixed(1)+' min';const k=Math.min(4,Math.floor(tm/2));pos82=reads[k]+(reads[k+1]-reads[k])*((tm%2)/2||0);if(p>=1)pos82=reads[5];fanA+=0.3;draw82();if(p<1)requestAnimationFrame(f);else r()}requestAnimationFrame(f)});
+ R82[cond]={reads,ok:null};tab82();run82on=false;labById('run82').disabled=false;fb('fb-82','neu',`Readings recorded for ${CN[cond]}. Now type the mean rate.`)}
+function tab82(){const t=labById('tab82');while(t.rows.length>1)t.deleteRow(1);Object.keys(R82).forEach(c=>{const r=t.insertRow();const R=R82[c];r.innerHTML=`<td>${CN[c]}</td>`+R.reads.map(v=>`<td>${v}</td>`).join('')+`<td><input type="number" step="0.1" data-c="${c}" value="${R.v??''}"></td>`;
  const inp=r.querySelector('input');if(R.ok!==null)inp.style.background=R.ok?'#DCFCE7':'#FEE2E2';inp.onchange=()=>{const v=parseFloat(inp.value),ans=Math.round((R.reads[5]-R.reads[0])/10*10)/10;R.v=inp.value;const ok=Math.abs(v-ans)<0.051;if(R.first===undefined)R.first=ok;R.ok=ok;inp.style.background=ok?'#DCFCE7':'#FEE2E2';
   if(!ok)fb('fb-82','bad',`Not quite. Use (${R.reads[5]} − ${R.reads[0]}) ÷ 10.`);else fb('fb-82','ok',`Correct: ${ans.toFixed(1)} mm per minute.`);score82()}})}
 function score82(){const g=Object.values(R82).filter(r=>r.first).length,d=Object.values(R82).filter(r=>r.ok).length;setScore('t82',g,4,d==4)}
@@ -373,9 +373,9 @@ function drawSS(){const sp=SEASON=='spring';let h=`<rect x="0" y="300" width="46
  PARTS.forEach(([n,x,y])=>{if(sp&&n=='fruit')return;const v=SEL[SEASON][n]||'?';const col=v=='source'?'#16A34A':v=='sink'?'#DC2626':v=='neither'?'#64748B':'#6D28D9';const lx=n=='xylem'?40:n=='fruit'?370:n=='root store'?300:300,ly=n=='xylem'?230:n=='fruit'?30:n=='root store'?395:110;
   const label=sp&&n=='leaves'?'growing buds':n;
   h+=`<g style="cursor:pointer" onclick="cyc('${n}')"><rect x="${lx-8}" y="${ly-18}" width="${label.length*8+70}" height="30" rx="6" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="${lx}" y="${ly+2}" font-size="14" font-weight="700" fill="${col}">${label}: ${v}</text></g>`});
- h+=`<text x="10" y="290" font-size="12" fill="#2563EB">blue line = xylem</text>`;$('svgss').innerHTML=h}
+ h+=`<text x="10" y="290" font-size="12" fill="#2563EB">blue line = xylem</text>`;labById('svgss').innerHTML=h}
 function cyc(n){const cur=SEL[SEASON][n]||'?';SEL[SEASON][n]=CYC[(CYC.indexOf(cur)%3)+1];drawSS()}
-function season(s){SEASON=s;$('sum').className='btn '+(s=='summer'?'':'o');$('spr').className='btn '+(s=='spring'?'':'o');drawSS()}
+function season(s){SEASON=s;labById('sum').className='btn '+(s=='summer'?'':'o');labById('spr').className='btn '+(s=='spring'?'':'o');drawSS()}
 function checkSS(){const A=ANS[SEASON];const keys=Object.keys(A).filter(k=>!(SEASON=='spring'&&k=='fruit'));if(keys.some(k=>!SEL[SEASON][k])){fb('fb-ss','bad','Set every part first.');return}
  let got=0;const L=keys.map(k=>{const ok=SEL[SEASON][k]==A[k];if(ok)got++;return `${SEASON=='spring'&&k=='leaves'?'growing buds':k}: ${A[k]} ${ok?'✔':'✘'}`});if(DONE[SEASON]===null)DONE[SEASON]=got;
  const tot=(DONE.summer||0)+(DONE.spring||0);setScore('ss',tot,7,DONE.summer!==null&&DONE.spring!==null);fb('fb-ss',got==keys.length?'ok':'bad',L.join(' · ')+(SEASON=='summer'?'<br>Now try early spring.':''))}
@@ -385,9 +385,9 @@ let ringT=0;function drawRing(){const sw=ringT*16;let h=`<circle cx="230" cy="20
  h+=`<rect x="200" y="40" width="60" height="85" fill="#8B5E34"/><rect x="200" y="175" width="60" height="18" fill="#F5DEB3" stroke="#A16207"/>`;
  h+=lbl(262,184,300,200,'ring of bark (and phloem) removed')+(ringT>0.5?lbl(262+sw,150,320,130,'swelling above the ring'):'')+`<text x="10" y="315" font-size="12" fill="#fff">xylem in the centre of the trunk is not damaged</text>`;
  if(ringT>0.5)for(let i=0;i<6;i++)h+=`<polygon points="${215+i*6},${150+(i%2)*8} ${220+i*6},${146+(i%2)*8} ${225+i*6},${150+(i%2)*8} ${220+i*6},${155+(i%2)*8}" fill="#F97316"/>`;
- $('svgring').innerHTML=h}
+ labById('svgring').innerHTML=h}
 drawRing();
-async function runRing(){$('runring').disabled=true;await anim(2500,p=>{ringT=p;drawRing()});
+async function runRing(){labById('runring').disabled=true;await anim(2500,p=>{ringT=p;drawRing()});
  mcq('ringq','ring',[{q:'Why does the trunk swell just above the ring?',o:['Sucrose from the leaves cannot move down past the ring, so it builds up there (cells grow)','Water collects above the ring','Xylem was removed','The roots send more sucrose up'],a:0,e:'Phloem was removed, so translocation to the roots (sink) stops at the ring.'},
   {q:'Why do the leaves not wilt at first?',o:['The xylem is still intact, so water still reaches the leaves','The phloem carries water','The leaves stop transpiring','The ring stores water'],a:0,e:'Water travels in xylem, which is deeper in the trunk.'},
   {q:'Suggest why the tree eventually dies.',o:['The roots get no sucrose, cannot respire, and die; then no water is absorbed','The leaves get too much sucrose','The xylem fills with air immediately','The tree runs out of light'],a:0,e:'Roots are a sink that depends on phloem transport.'}])}
@@ -412,16 +412,16 @@ mcq('quiz','quiz',[
 
 /* ---------- results ---------- */
 const NAMES={"root": "Root TS labels", "stem": "Stem labels", "xpq": "Xylem & phloem questions", "tip": "Root tip labels", "path": "Water pathway order", "wq": "Water uptake questions", "m81": "8.1 method order", "t81": "8.1 temperature table", "q81": "8.1 questions", "p84": "Covered leaves predictions", "q84": "Covered leaves questions", "t82": "8.2 potometer rates", "q82": "8.2 questions", "ss": "Sources and sinks", "ring": "Ringing experiment", "tq": "Translocation questions", "quiz": "Quiz"};
-function resText(){let g=0,m=0;const lines=Object.entries(NAMES).map(([k,n])=>{const v=S[k]||{got:0,max:0};g+=v.got;m+=v.max;return `${n}: ${v.got}/${v.max}${v.done?'':' (not finished)'}`});
- return {g,m,txt:`IGCSE Biology Chapter 8 Transport in Plants Virtual Lab results\nName: ${$('sname2').value||$('sname').value}\nClass: ${$('sclass2').value||$('sclass').value}\nDate: ${new Date().toLocaleString()}\n\n${lines.join('\n')}\n\nTOTAL: ${g}/${m} (${m?Math.round(g/m*100):0}%)`}}
-function showResults(){['sname','sclass','temail'].forEach(id=>{if(!$(id+'2').value)$(id+'2').value=$(id).value});const r=resText();$('rbig').textContent=(r.m?Math.round(r.g/r.m*100):0)+'%';$('rline').textContent=`${r.g} out of ${r.m} marks`;
- $('rtab').innerHTML='<tr><th>Part</th><th>Score</th></tr>'+Object.entries(NAMES).map(([k,n])=>{const v=S[k]||{got:0,max:0};return `<tr><td>${n}</td><td>${v.got}/${v.max} ${v.done?'✔':'<span style="color:#B45309">…</span>'}</td></tr>`}).join('')}
-['sname2','sclass2','temail2'].forEach(id=>{$(id).oninput=()=>{const b=id.slice(0,-1);$(b).value=$(id).value;store.set(b,$(id).value)}});
-function submitMail(){const em=$('temail2').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){fb('sendfb','bad','Please type your teacher’s email address.');return}
- if(!$('sname2').value.trim()){fb('sendfb','bad','Please type your name.');return}const r=resText();
- location.href=`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent('Ch8 Virtual Lab – '+$('sname2').value+' '+$('sclass2').value)}&body=${encodeURIComponent(r.txt)}`;fb('sendfb','ok','Your email app should open now. Check the message and press <b>Send</b>.')}
+function resText(){let g=0,m=0;const lines=Object.entries(NAMES).map(([k,n])=>{const v=labState[k]||{got:0,max:0};g+=v.got;m+=v.max;return `${n}: ${v.got}/${v.max}${v.done?'':' (not finished)'}`});
+ return {g,m,txt:`IGCSE Biology Chapter 8 Transport in Plants Virtual Lab results\nName: ${labById('sname2').value||labById('sname').value}\nClass: ${labById('sclass2').value||labById('sclass').value}\nDate: ${new Date().toLocaleString()}\n\n${lines.join('\n')}\n\nTOTAL: ${g}/${m} (${m?Math.round(g/m*100):0}%)`}}
+function showResults(){['sname','sclass','temail'].forEach(id=>{if(!labById(id+'2').value)labById(id+'2').value=labById(id).value});const r=resText();labById('rbig').textContent=(r.m?Math.round(r.g/r.m*100):0)+'%';labById('rline').textContent=`${r.g} out of ${r.m} marks`;
+ labById('rtab').innerHTML='<tr><th>Part</th><th>Score</th></tr>'+Object.entries(NAMES).map(([k,n])=>{const v=labState[k]||{got:0,max:0};return `<tr><td>${n}</td><td>${v.got}/${v.max} ${v.done?'✔':'<span style="color:#B45309">…</span>'}</td></tr>`}).join('')}
+['sname2','sclass2','temail2'].forEach(id=>{labById(id).oninput=()=>{const b=id.slice(0,-1);labById(b).value=labById(id).value;store.set(b,labById(id).value)}});
+function submitMail(){const em=labById('temail2').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){fb('sendfb','bad','Please type your teacher’s email address.');return}
+ if(!labById('sname2').value.trim()){fb('sendfb','bad','Please type your name.');return}const r=resText();
+ location.href=`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent('Ch8 Virtual Lab – '+labById('sname2').value+' '+labById('sclass2').value)}&body=${encodeURIComponent(r.txt)}`;fb('sendfb','ok','Your email app should open now. Check the message and press <b>Send</b>.')}
 function copyRes(){const t=resText().txt;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>fb('sendfb','ok','Copied! Paste it into an email or message.')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');fb('sendfb','ok','Copied!')}catch(e){fb('sendfb','bad','Copy not allowed – use Download.')}a.remove()})}
-function downloadRes(){const t=resText().txt;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=`Ch8_Lab_${($('sname2').value||'student').replace(/\s+/g,'_')}.txt`;a.click()}
+function downloadRes(){const t=resText().txt;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=`Ch8_Lab_${(labById('sname2').value||'student').replace(/\s+/g,'_')}.txt`;a.click()}
 setScore('d65',0,5,false);setScore('m65',0,5,false);setScore('p66',0,6,false);setScore('q66',0,2,false);
 go('start');
 
@@ -557,7 +557,7 @@ try{noteBox.value=localStorage.getItem(NPFX+'reflection')||''}catch(e){}
 noteBox.oninput=()=>{try{localStorage.setItem(NPFX+'reflection',noteBox.value)}catch(e){}};
 const baseResText=resText;resText=function(){const r=baseResText();r.txt+='\n\nReflection / 实验反思:\n'+(noteBox.value.trim()||'—')+'\n';return r};
 const featureRow=(document.getElementById('enhprint')||{}).parentNode||card;featureRow.insertAdjacentHTML('beforeend','<button class="btn o" id="enhcsv">Download marks (.csv) 成绩CSV</button><button class="btn o" id="enhreset" style="color:#B91C1C;border-color:#B91C1C">🗑 Reset progress 重置全部进度</button>');
-document.getElementById('enhcsv').onclick=()=>{const r=resText(),rows=[['Section','Marks awarded','Marks available','Finished']];Object.entries(NAMES).forEach(([k,n])=>{const v=S[k]||{got:0,max:0};rows.push([n,v.got,v.max,v.done?'yes':'no'])});rows.push(['TOTAL',r.g,r.m,''],['Percentage',(r.m?Math.round(r.g/r.m*100):0)+'%','',''],['Reflection',noteBox.value,'','']);const csv='\ufeff'+rows.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download=NPFX.replace(/_$/,'')+'_marks.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)};
+document.getElementById('enhcsv').onclick=()=>{const r=resText(),rows=[['Section','Marks awarded','Marks available','Finished']];Object.entries(NAMES).forEach(([k,n])=>{const v=labState[k]||{got:0,max:0};rows.push([n,v.got,v.max,v.done?'yes':'no'])});rows.push(['TOTAL',r.g,r.m,''],['Percentage',(r.m?Math.round(r.g/r.m*100):0)+'%','',''],['Reflection',noteBox.value,'','']);const csv='\ufeff'+rows.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download=NPFX.replace(/_$/,'')+'_marks.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)};
 document.getElementById('enhreset').onclick=()=>{if(!window.confirm('Reset ALL activities, quiz answers, marks and reflections for this chapter on this device?\n确定要清除本章的所有活动、测验答案、成绩和反思吗？此操作无法撤销。'))return;try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(NPFX)===0)keys.push(k)}keys.forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
 
 /* shuffle question order (options were already shuffled by mcq) */

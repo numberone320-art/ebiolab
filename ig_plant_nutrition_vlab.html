@@ -230,24 +230,24 @@ header:has(>.lab-home){display:flex;justify-content:space-between;align-items:ce
 <footer>Eko Febriadi · IGCSE Biology 0610 · Chapter 6 Plant nutrition · simulated results for learning · Figure 6.11 from the Cambridge IGCSE Biology coursebook (class use)</footer>
 
 <script>
-const $=id=>document.getElementById(id);
+const labById=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem('pn6_'+k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem('pn6_'+k,v)}catch(e){}}};
 const STATIONS=[['start','Start'],['leaf','Leaf'],['e61','6.1 Starch test'],['e62','6.2 Chlorophyll'],['e63','6.3 Light'],['e64','6.4 CO₂'],['e65','6.5 Light intensity'],['e66','6.6 CO₂ / temp'],['e67','6.7 Indicator'],['lf','Limiting factors'],['quiz','Quiz'],['results','Results']];
-const S={};
-function setScore(k,got,max,done){S[k]={got,max,done:!!done};upd()}
-function upd(){let g=0,m=0;Object.values(S).forEach(v=>{g+=v.got;m+=v.max});$('tot').textContent=g;$('max').textContent=m;drawNav()}
+const labState={};
+function setScore(k,got,max,done){labState[k]={got,max,done:!!done};upd()}
+function upd(){let g=0,m=0;Object.values(labState).forEach(v=>{g+=v.got;m+=v.max});labById('tot').textContent=g;labById('max').textContent=m;drawNav()}
 let cur='start';
 const STK={leaf:['leaf','leafq'],e61:['m61','q61'],e62:['m62','q62'],e63:['m63','q63'],e64:['m64','q64'],e65:['d65','m65','q65'],e66:['p66','q66'],e67:['p67','q67'],lf:['lf'],quiz:['quiz']};
-function stDone(k){const ks=STK[k];return ks&&ks.every(x=>S[x]&&S[x].done)}
-function drawNav(){$('nav').innerHTML=STATIONS.map(([k,n])=>`<button class="${k==cur?'on':''}" onclick="go('${k}')">${n}${stDone(k)?'<span class=tick>✔</span>':''}</button>`).join('')}
+function stDone(k){const ks=STK[k];return ks&&ks.every(x=>labState[x]&&labState[x].done)}
+function drawNav(){labById('nav').innerHTML=STATIONS.map(([k,n])=>`<button class="${k==cur?'on':''}" onclick="go('${k}')">${n}${stDone(k)?'<span class=tick>✔</span>':''}</button>`).join('')}
 function go(k){cur=k;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='s-'+k));drawNav();window.scrollTo({top:0,behavior:'smooth'});if(k=='results')showResults();if(k=='e65')draw65();if(k=='lf')drawLF()}
-['sname','sclass','temail'].forEach(id=>{$(id).value=store.get(id);$(id).oninput=()=>{store.set(id,$(id).value)}});
-function fb(id,cls,html){const e=$(id);e.className='fb show '+cls;e.innerHTML=html}
+['sname','sclass','temail'].forEach(id=>{labById(id).value=store.get(id);labById(id).oninput=()=>{store.set(id,labById(id).value)}});
+function fb(id,cls,html){const e=labById(id);e.className='fb show '+cls;e.innerHTML=html}
 function shuffle(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1])}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
 
 /* ---------- MCQ ---------- */
-function mcq(container,key,qs){const c=$(container);c.innerHTML='';let got=0,ans=0;setScore(key,0,qs.length,false);
+function mcq(container,key,qs){const c=labById(container);c.innerHTML='';let got=0,ans=0;setScore(key,0,qs.length,false);
  qs.forEach((q,qi)=>{const w=document.createElement('div');w.style.margin='10px 0';w.innerHTML=`<div><b style="color:var(--pur)">${q.n||qi+1}</b>&nbsp; ${q.q}</div>`;
   const opts=q.o.map((o,i)=>[o,i]);(q.keep?opts:shuffle(opts)).forEach(([o,i])=>{const b=document.createElement('button');b.className='opt';b.innerHTML=o;b.dataset.i=i;
    b.onclick=()=>{if(w.dataset.done)return;w.dataset.done=1;ans++;const ok=i==q.a;if(ok)got++;b.classList.add(ok?'ok':'bad');
@@ -256,13 +256,13 @@ function mcq(container,key,qs){const c=$(container);c.innerHTML='';let got=0,ans
 
 /* ---------- method steps (ordered) ---------- */
 // steps: [{t:text, unsafeIf:fn->msg}], onStep(i) called when correct step i done
-function method(olId,key,steps,onStep,fbId,check){const ol=$(olId);ol.innerHTML='';let next=0,got=0,tried={};setScore(key,0,steps.length,false);
+function method(olId,key,steps,onStep,fbId,check){const ol=labById(olId);ol.innerHTML='';let next=0,got=0,tried={};setScore(key,0,steps.length,false);
  const order=shuffle(steps.map((s,i)=>i));
  order.forEach(i=>{const li=document.createElement('li');li.className='step';li.innerHTML=`<span class="n"></span><span>${steps[i].t}</span>`;li.dataset.i=i;
   li.onclick=async()=>{if(li.classList.contains('done')||ol.dataset.busy)return;
    if(check){const m=check(i,next);if(m){tried[i]=1;fb(fbId,'bad',m);return}}
    if(i==next){ol.dataset.busy=1;li.classList.add('done');li.querySelector('.n').textContent=(next+1);if(!tried[i])got++;next++;
-     setScore(key,got,steps.length,next==steps.length);$(fbId).className='fb';
+     setScore(key,got,steps.length,next==steps.length);labById(fbId).className='fb';
      await onStep(i);delete ol.dataset.busy;
      // move done steps to top in order
      const done=[...ol.querySelectorAll('.step.done')].sort((a,b)=>a.querySelector('.n').textContent-b.querySelector('.n').textContent);done.forEach(d=>ol.insertBefore(d,ol.querySelector('.step:not(.done)')));
@@ -279,17 +279,17 @@ function mix(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16));const 
 /* ---------- LEAF labelling ---------- */
 const LITEMS=[['cuticle',.333,.071],['cell wall',.423,.071],['nucleus',.74,.071],['chloroplast',.843,.071],['upper epidermis',.223,.152],['palisade mesophyll',.223,.356],['spongy mesophyll',.223,.664],['lower epidermis',.223,.842],['xylem',.899,.55],['phloem',.899,.674],['guard cell',.543,.935],['stoma',.637,.935],['air space',.731,.935]];
 const LS={};
-function initLabel(k){const b=$('board-'+k);b.querySelectorAll('.dz').forEach(e=>e.remove());LS[k]={sel:null,done:{},first:{},got:0};
+function initLabel(k){const b=labById('board-'+k);b.querySelectorAll('.dz').forEach(e=>e.remove());LS[k]={sel:null,done:{},first:{},got:0};
  LITEMS.forEach(([name,lx,ly],i)=>{const z=document.createElement('div');z.className='dz';z.style.left=lx*100+'%';z.style.top=ly*100+'%';z.textContent='?';z.dataset.ans=name;z.dataset.i=i;
   z.onclick=()=>dropOn(k,z);z.ondragover=e=>e.preventDefault();z.ondrop=e=>{e.preventDefault();dropOn(k,z)};b.appendChild(z)});
- const bank=$('bank-'+k);bank.innerHTML='';shuffle(LITEMS.map(x=>x[0])).forEach(n=>{const c=document.createElement('span');c.className='chip';c.textContent=n;c.draggable=true;
+ const bank=labById('bank-'+k);bank.innerHTML='';shuffle(LITEMS.map(x=>x[0])).forEach(n=>{const c=document.createElement('span');c.className='chip';c.textContent=n;c.draggable=true;
   c.onclick=()=>{bank.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');LS[k].sel=c};c.ondragstart=()=>{LS[k].sel=c};bank.appendChild(c)});
  setScore(k,0,LITEMS.length,false)}
 function dropOn(k,z){const st=LS[k];if(!st.sel||z.classList.contains('ok'))return;const i=z.dataset.i;
  if(st.sel.textContent==z.dataset.ans){z.textContent=z.dataset.ans;z.className='dz ok';st.sel.classList.add('used');st.sel=null;if(!(i in st.first)){st.first[i]=1;st.got++}st.done[i]=1}
  else{st.first[i]=0;z.classList.remove('bad');void z.offsetWidth;z.classList.add('bad')}
  const n=Object.keys(st.done).length;setScore(k,st.got,LITEMS.length,n==LITEMS.length);if(n==LITEMS.length)fb('fb-'+k,'ok',`All labelled! First-try score: <b>${st.got}/${LITEMS.length}</b>.`)}
-function resetLabel(k){initLabel(k);$('fb-'+k).className='fb'}
+function resetLabel(k){initLabel(k);labById('fb-'+k).className='fb'}
 initLabel('leaf');
 mcq('leafq','leafq',[
  {q:'Palisade mesophyll cells contain many chloroplasts. How does this help?',o:['They absorb more light energy for photosynthesis','They let carbon dioxide into the leaf','They carry water to the leaf','They stop water loss'],a:0,e:'Chloroplasts contain chlorophyll, which absorbs light.'},
@@ -319,7 +319,7 @@ function draw61(){const s=st61;let h='';
  // labels
  h+=lbl(190,80,240,60,'beaker')+lbl(180,150,240,150,s.flame?'boiling water':'hot water')+(s.tube?lbl(160,70,240,30,'boiling tube with alcohol'):'');
  if(s.fire)h+=`<text x="150" y="30" font-size="26">🔥🔥🔥</text><text x="270" y="110" font-size="15" fill="#B91C1C" font-weight="700">FIRE! Alcohol is flammable.</text>`;
- $('svg61').innerHTML=h}
+ labById('svg61').innerHTML=h}
 async function anim(ms,fn){const t0=performance.now();return new Promise(r=>{function f(t){const p=Math.min(1,(t-t0)/ms);fn(p);if(p<1)requestAnimationFrame(f);else r()}requestAnimationFrame(f)})}
 const M61=[
  {t:'Boil water in a beaker. Drop the leaf into the boiling water for about 30 s (breaks down the cell membranes).'},
@@ -350,7 +350,7 @@ function draw62(){const s=st62;
  let h=`<path d="M260,320 L262,338" stroke="#6B3B5A" stroke-width="6"/><path d="${outer}" fill="${s.white}" stroke="#5F6B3A" stroke-width="2.5"/><path d="${inner}" fill="${s.green}" stroke="none" style="cursor:pointer" id="inner62"/>`;
  h+=`<path d="M260,40 L260,315 M260,110 L320,80 M260,160 L350,130 M260,210 L345,200 M260,110 L200,80 M260,160 L170,130 M260,210 L175,200" stroke="#4A5A30" stroke-width="1.5" fill="none" opacity=".5"/>`;
  if(s.lab){h+=lbl(310,150,450,70,s.stage>=2?'contained starch':'green area – contains chlorophyll');h+=lbl(410,230,450,290,s.stage>=2?'no starch':'white area – no chlorophyll')}
- $('svg62').innerHTML=h}
+ labById('svg62').innerHTML=h}
 draw62();
 method('m62','m62',[
  {t:'Make a drawing of the variegated leaf. Label the parts that are green and the parts that are white.'},
@@ -366,7 +366,7 @@ mcq('q62','q62',[
 /* ---------- 6.3 light ---------- */
 let st63={stage:0,paper:false,onplant:true,sun:0,col:COL.green,res:false};
 function shapePath(sh){if(sh=='tick')return 'M-28,-2 L-10,18 L28,-26 L34,-18 L-10,30 L-34,4Z';if(sh=='star')return 'M0,-32 L9,-10 L32,-10 L13,4 L20,28 L0,14 L-20,28 L-13,4 L-32,-10 L-9,-10Z';return 'M-22,-30 L22,-30 L22,-20 L-10,-20 L-10,-5 L16,-5 L16,5 L-10,5 L-10,20 L22,20 L22,30 L-22,30Z'}
-function draw63(){const s=st63,sh=$('shape63').value;let h='';
+function draw63(){const s=st63,sh=labById('shape63').value;let h='';
  // sun / lamp
  const sky=s.sun>0?mix('#FFFFFF','#FFF4C2',Math.sin(s.sun*Math.PI)):'#FFFFFF';h+=`<rect x="0" y="0" width="640" height="340" fill="${sky}"/>`;
  if(s.sun>0)h+=`<circle cx="${60+400*s.sun}" cy="${60-40*Math.sin(s.sun*Math.PI)}" r="22" fill="#FBBF24"/>`;
@@ -385,23 +385,23 @@ function draw63(){const s=st63,sh=$('shape63').value;let h='';
   h+=lbl(lx+40,ly+40,440,290,'black paper')}
  h+=lbl(lx+60,ly-40,420,50,s.onplant?'leaf still attached to plant':'leaf removed from plant');
  if(s.res)h+=`<text x="260" y="325" text-anchor="middle" font-size="14" fill="#333">after iodine: blue-black = starch · orange-brown = no starch</text>`;
- $('svg63').innerHTML=h}
-draw63();$('shape63').onchange=draw63;
+ labById('svg63').innerHTML=h}
+draw63();labById('shape63').onchange=draw63;
 let m63;
-function setup63(){st63={stage:0,paper:false,onplant:true,sun:0,col:COL.green,res:false,destarch:$('destarch63').checked};draw63();
+function setup63(){st63={stage:0,paper:false,onplant:true,sun:0,col:COL.green,res:false,destarch:labById('destarch63').checked};draw63();
  m63=method('m63','m63',[
  {t:'Cut a shape out of the black paper.'},
  {t:'Attach the paper to a leaf on the potted plant. Do NOT take the leaf off the plant.'},
  {t:'Put the plant in a place with plenty of light. Leave it until the next day.'},
  {t:'Remove the leaf from the plant. Remove the black paper.'},
- {t:'Test the leaf for starch and record the result with a labelled drawing.'}],async i=>{const s=st63;s.destarch=$('destarch63').checked;
+ {t:'Test the leaf for starch and record the result with a labelled drawing.'}],async i=>{const s=st63;s.destarch=labById('destarch63').checked;
   if(i==1){s.paper=true;draw63()}
   if(i==2){await anim(2200,p=>{s.sun=p;draw63()});s.sun=0;draw63()}
   if(i==3){s.onplant=false;s.paper=false;draw63()}
   if(i==4){await anim(1200,p=>{s.col=mix(COL.green,COL.pale,p);draw63()});s.res=true;draw63();
     fb('fb-63','neu',s.destarch?'Only the parts that got light turned <b>blue-black</b> – including your cut-out shape! The covered part stayed <b>orange-brown</b>.':'⚠️ The whole leaf is <b>blue-black</b>, even under the paper. The plant was <b>not destarched</b>, so the starch was already there before the experiment. Tick “destarched” and try again.')}
  },'fb-63');}
-setup63();$('destarch63').onchange=setup63;
+setup63();labById('destarch63').onchange=setup63;
 mcq('q63','q63',[
  {n:1,q:'Why was the plant destarched (kept in a dark cupboard for two days)?',o:['So that any starch found must have been made during the experiment','To kill the plant','To make the leaves grow bigger','To remove chlorophyll'],a:0,e:'Destarching removes existing starch stores.'},
  {n:2,q:'Why did the leaf have to stay attached to the plant for a day?',o:['So it keeps getting water (and stays alive) to photosynthesise','So the paper does not fall off','To stop it getting light','To keep it destarched'],a:0,e:'A detached leaf wilts and cannot photosynthesise properly.'},
@@ -413,7 +413,7 @@ function flaskG(x,y,rot,liq,leafCol,label){
  return `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M-14,-70 L-14,-30 L-55,40 Q-58,50 -48,52 L48,52 Q58,50 55,40 L14,-30 L14,-70" fill="rgba(235,245,255,.6)" stroke="#334" stroke-width="2.5"/>
  <path d="M-46,30 L46,30 L55,40 Q58,50 48,52 L-48,52 Q-58,50 -55,40Z" fill="${liq=='koh'?'#E9E3FF':liq=='water'?'#D6ECFF':'none'}" stroke="none"/>
  <rect x="-15" y="-84" width="30" height="20" fill="#C2410C" stroke="${st64.jelly?'#FDE68A':'#7C2D12'}" stroke-width="${st64.jelly?4:1.5}"/>${leafG(0,-10,.55,0,leafCol)}</g>`}
-function draw64(){const s=st64;const X=$('fx64').value,Y=$('fy64').value;let h='';
+function draw64(){const s=st64;const X=labById('fx64').value,Y=labById('fy64').value;let h='';
  h+=`<path d="M190,250 L330,250 L315,350 L205,350Z" fill="#C2662D" stroke="#7C3A12" stroke-width="2"/><rect x="190" y="244" width="140" height="10" fill="#5B3A1E"/>`;
  h+=`<path d="M260,250 L260,40" stroke="#4E8F2C" stroke-width="8"/><path d="M260,140 C230,130 200,120 165,120" stroke="#4E8F2C" stroke-width="5" fill="none"/><path d="M260,110 C290,100 320,95 355,95" stroke="#4E8F2C" stroke-width="5" fill="none"/>`;
  h+=leafG(260,40,.5,0,COL.green);
@@ -424,8 +424,8 @@ function draw64(){const s=st64;const X=$('fx64').value,Y=$('fy64').value;let h='
  if(s.jelly)h+=lbl(250,120,330,20,'bungs + petroleum jelly (airtight)');
  if(s.day>0)h+=`<text x="470" y="40" font-size="28">☀️</text>`;
  if(s.res)h+=`<text x="260" y="335" text-anchor="middle" font-size="13" fill="#fff">after iodine test</text>`;
- $('svg64').innerHTML=h}
-draw64();$('fx64').onchange=draw64;$('fy64').onchange=draw64;
+ labById('svg64').innerHTML=h}
+draw64();labById('fx64').onchange=draw64;labById('fy64').onchange=draw64;
 method('m64','m64',[
  {t:'Put potassium hydroxide solution in one flask and distilled water in the other. Slot each leaf stalk into a bung and push the flask over it.'},
  {t:'Rub petroleum jelly over the rubber bungs to make an airtight seal.'},
@@ -434,10 +434,10 @@ method('m64','m64',[
  if(i==0){s.flasks=true;draw64()}
  if(i==1){s.jelly=true;draw64()}
  if(i==2){s.day=1;draw64();await sleep(900)}
- if(i==3){const X=$('fx64').value,Y=$('fy64').value;s.flasks=false;
+ if(i==3){const X=labById('fx64').value,Y=labById('fy64').value;s.flasks=false;
    await anim(1400,p=>{s.cols=[mix(COL.green,X=='koh'?COL.brown:COL.bb,p),mix(COL.green,Y=='koh'?COL.brown:COL.bb,p)];draw64()});
    fb('fb-64','neu',`Leaf in <b>potassium hydroxide</b> (no CO₂): <b>orange-brown</b> – no starch. Leaf in <b>distilled water</b> (CO₂ present): <b>blue-black</b> – starch.`)}
-},'fb-64',(i,next)=>{if(i==0&&next==0){const X=$('fx64').value,Y=$('fy64').value;if(!X||!Y)return 'First choose what goes into flask X and flask Y (above).';if(X==Y)return 'Both flasks contain the same liquid – there is no comparison! One needs potassium hydroxide, the other distilled water.'}return null});
+},'fb-64',(i,next)=>{if(i==0&&next==0){const X=labById('fx64').value,Y=labById('fy64').value;if(!X||!Y)return 'First choose what goes into flask X and flask Y (above).';if(X==Y)return 'Both flasks contain the same liquid – there is no comparison! One needs potassium hydroxide, the other distilled water.'}return null});
 mcq('q64','q64',[
  {n:1,q:'What was the control in this experiment?',o:['The leaf in the flask with distilled water','The leaf in the flask with potassium hydroxide','The petroleum jelly','The pot'],a:0,e:'It has CO₂, so it can be compared with the leaf without CO₂.'},
  {n:2,q:'Why was distilled water added to one flask, rather than leaving it empty?',o:['So the only difference between the flasks is the CO₂ (both have a liquid / same humidity)','To give the leaf water to photosynthesise','To absorb carbon dioxide','To keep the flask cool'],a:0,e:'Keep everything the same except the variable being tested.'},
@@ -446,7 +446,7 @@ mcq('q64','q64',[
 /* ---------- 6.5 light intensity ---------- */
 let d65=10,run65on=false,bubs=[],temp65=20;
 function rate65(d,shield){const I=Math.pow(10/d,2);let r=34*I/(I+0.55);if(!shield&&d<=15)r*=1+(15-d)*0.02;return r}
-function draw65(count){const c=$('cv65'),x=c.getContext('2d');x.clearRect(0,0,1000,330);
+function draw65(count){const c=labById('cv65'),x=c.getContext('2d');x.clearRect(0,0,1000,330);
  // bench + metre rule
  x.fillStyle='#E7E1D6';x.fillRect(0,285,1000,45);x.fillStyle='#F7E7A5';x.fillRect(40,270,700,14);x.strokeStyle='#8A6D1E';x.strokeRect(40,270,700,14);
  x.fillStyle='#333';x.font='11px Segoe UI';for(let cm=0;cm<=50;cm+=5){const px=700-cm*12.5;x.fillRect(px,270,1,cm%10?6:10);if(cm%10==0)x.fillText(cm,px-6,262)}
@@ -458,7 +458,7 @@ function draw65(count){const c=$('cv65'),x=c.getContext('2d');x.clearRect(0,0,10
  // light beam
  x.fillStyle='rgba(253,230,138,.25)';x.beginPath();x.moveTo(lampX+40,140);x.lineTo(bx+70,90);x.lineTo(bx+70,250);x.lineTo(lampX+40,180);x.fill();
  // heat shield
- if($('hs65').checked){x.fillStyle='rgba(186,230,253,.55)';x.strokeStyle='#64748B';x.beginPath();x.moveTo(bx-30,90);x.lineTo(bx-14,100);x.lineTo(bx-14,280);x.lineTo(bx-30,270);x.closePath();x.fill();x.stroke();x.fillStyle='#333';x.fillText('transparent heat shield',bx-170,80)}
+ if(labById('hs65').checked){x.fillStyle='rgba(186,230,253,.55)';x.strokeStyle='#64748B';x.beginPath();x.moveTo(bx-30,90);x.lineTo(bx-14,100);x.lineTo(bx-14,280);x.lineTo(bx-30,270);x.closePath();x.fill();x.stroke();x.fillStyle='#333';x.fillText('transparent heat shield',bx-170,80)}
  // beaker
  x.strokeStyle='#334155';x.lineWidth=3;x.beginPath();x.moveTo(bx,90);x.lineTo(bx,270);x.lineTo(bx+130,270);x.lineTo(bx+130,90);x.stroke();x.lineWidth=1;
  x.fillStyle='rgba(191,219,254,.7)';x.fillRect(bx+2,120,126,148);
@@ -469,20 +469,20 @@ function draw65(count){const c=$('cv65'),x=c.getContext('2d');x.clearRect(0,0,10
  // bubbles
  x.fillStyle='rgba(255,255,255,.95)';x.strokeStyle='#60A5FA';bubs.forEach(b=>{x.beginPath();x.arc(bx+65+b.dx,b.y,4,0,7);x.fill();x.stroke()});
  x.fillStyle='#333';x.font='12px Segoe UI';x.fillText('lamp',lampX-20,100);x.fillText('metre rule',360,310);x.fillText('beaker of water',bx+20,80);x.fillText('paperclip',bx+90,282);x.fillText('cut stem of',bx+140,175);x.fillText('aquatic plant',bx+140,190);x.fillText('bubbles of oxygen',bx+140,135);x.strokeStyle='#555';x.beginPath();x.moveTo(bx+138,132);x.lineTo(bx+72,135);x.moveTo(bx+138,180);x.lineTo(bx+70,200);x.stroke();
- $('d65v').textContent=d65+' cm';$('t65').textContent=temp65.toFixed(1)+' °C'}
-$('d65').oninput=e=>{d65=+e.target.value;temp65=$('hs65').checked?20:20+Math.max(0,(20-d65))*0.4;draw65()};
-$('hs65').onchange=()=>{temp65=$('hs65').checked?20:20+Math.max(0,(20-d65))*0.4;draw65();if(!$('hs65').checked)fb('fb-65','bad','⚠️ Without a heat shield, the lamp also <b>warms the water</b> when it is close. Temperature is no longer controlled!')};
+ labById('d65v').textContent=d65+' cm';labById('t65').textContent=temp65.toFixed(1)+' °C'}
+labById('d65').oninput=e=>{d65=+e.target.value;temp65=labById('hs65').checked?20:20+Math.max(0,(20-d65))*0.4;draw65()};
+labById('hs65').onchange=()=>{temp65=labById('hs65').checked?20:20+Math.max(0,(20-d65))*0.4;draw65();if(!labById('hs65').checked)fb('fb-65','bad','⚠️ Without a heat shield, the lamp also <b>warms the water</b> when it is close. Temperature is no longer controlled!')};
 const T65={};let anyNoShield=false;
 async function run65(){if(run65on)return;const row=T65[d65]||(T65[d65]=[]);if(row.length>=3){fb('fb-65','bad','You already have three tries at '+d65+' cm. Move the lamp to a new distance.');return}
- run65on=true;$('run65').disabled=true;if(!$('hs65').checked)anyNoShield=true;
- const r=rate65(d65,$('hs65').checked);const n=Math.max(0,Math.round(r+(Math.random()-.5)*r*0.18));
- const times=[...Array(n)].map((_,i)=>(i+Math.random()*.8)/n*60).sort((a,b)=>a-b);let cnt=0;bubs=[];$('c65').textContent=0;
+ run65on=true;labById('run65').disabled=true;if(!labById('hs65').checked)anyNoShield=true;
+ const r=rate65(d65,labById('hs65').checked);const n=Math.max(0,Math.round(r+(Math.random()-.5)*r*0.18));
+ const times=[...Array(n)].map((_,i)=>(i+Math.random()*.8)/n*60).sort((a,b)=>a-b);let cnt=0;bubs=[];labById('c65').textContent=0;
  const t0=performance.now(),DUR=9000;
- await new Promise(res=>{function f(t){const sim=Math.min(60,(t-t0)/DUR*60);$('tm65').textContent='0:'+String(Math.floor(sim)).padStart(2,'0');if(sim>=60)$('tm65').textContent='1:00';
-  while(cnt<n&&times[cnt]<=sim){bubs.push({y:148,dx:(Math.random()-.5)*4});cnt++;$('c65').textContent=cnt}
+ await new Promise(res=>{function f(t){const sim=Math.min(60,(t-t0)/DUR*60);labById('tm65').textContent='0:'+String(Math.floor(sim)).padStart(2,'0');if(sim>=60)labById('tm65').textContent='1:00';
+  while(cnt<n&&times[cnt]<=sim){bubs.push({y:148,dx:(Math.random()-.5)*4});cnt++;labById('c65').textContent=cnt}
   bubs.forEach(b=>b.y-=2.2);bubs=bubs.filter(b=>b.y>122);draw65();if(sim<60)requestAnimationFrame(f);else res()}requestAnimationFrame(f)});
- row.push(n);run65on=false;$('run65').disabled=false;table65();fb('fb-65','neu',`${n} bubbles in one minute at ${d65} cm. ${row.length<3?'Do try '+(row.length+1)+'.':'Three tries done – now type the mean, then move the lamp.'}`)}
-function table65(){const t=$('tab65');while(t.rows.length>2)t.deleteRow(2);
+ row.push(n);run65on=false;labById('run65').disabled=false;table65();fb('fb-65','neu',`${n} bubbles in one minute at ${d65} cm. ${row.length<3?'Do try '+(row.length+1)+'.':'Three tries done – now type the mean, then move the lamp.'}`)}
+function table65(){const t=labById('tab65');while(t.rows.length>2)t.deleteRow(2);
  Object.keys(T65).map(Number).sort((a,b)=>a-b).forEach(dd=>{const r=T65[dd];const tr=t.insertRow();tr.innerHTML=`<td>${dd}</td>`+[0,1,2].map(i=>`<td>${r[i]??''}</td>`).join('')+`<td>${r.length==3?`<input type="number" step="0.1" data-d="${dd}" value="${MEAN65[dd]?.v??''}">`:''}</td>`});
  t.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{const dd=+inp.dataset.d,r=T65[dd],m=(r[0]+r[1]+r[2])/3,v=parseFloat(inp.value);const ok=Math.abs(v-Math.round(m*10)/10)<0.051;
   MEAN65[dd]={v:inp.value,ok,first:MEAN65[dd]?MEAN65[dd].first:ok};inp.style.background=ok?'#DCFCE7':'#FEE2E2';score65();drawG65()});
@@ -497,7 +497,7 @@ function axes(x,W,H,L,B,xmax,ymax,xl,yl,xstep,ystep){x.clearRect(0,0,W,H);x.fill
  x.fillStyle='#222';x.font='12px Segoe UI';x.textAlign='center';for(let v=0;v<=xmax;v+=xstep)x.fillText(v,px(v),H-B+16);x.textAlign='right';for(let v=0;v<=ymax;v+=ystep)x.fillText(v,L-6,py(v)+4);
  x.textAlign='center';x.font='bold 13px Segoe UI';x.fillText(xl,(L+R)/2,H-8);x.save();x.translate(16,(T+H-B)/2);x.rotate(-Math.PI/2);x.fillText(yl,0,0);x.restore();x.textAlign='left';return {px,py}}
 function cross(x,X,Y){x.strokeStyle='#56398A';x.lineWidth=2;x.beginPath();x.moveTo(X-5,Y-5);x.lineTo(X+5,Y+5);x.moveTo(X+5,Y-5);x.lineTo(X-5,Y+5);x.stroke();x.lineWidth=1}
-function drawG65(){const x=$('g65').getContext('2d');const {px,py}=axes(x,560,380,60,50,50,40,'Distance of lamp from beaker / cm','Mean number of bubbles per minute',10,5);
+function drawG65(){const x=labById('g65').getContext('2d');const {px,py}=axes(x,560,380,60,50,50,40,'Distance of lamp from beaker / cm','Mean number of bubbles per minute',10,5);
  const pts=Object.keys(T65).map(Number).filter(d=>T65[d].length==3).sort((a,b)=>a-b).map(d=>[d,(T65[d][0]+T65[d][1]+T65[d][2])/3]);
  x.strokeStyle='#56398A';x.lineWidth=1.5;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(px(a),py(b)):x.moveTo(px(a),py(b)));x.stroke();pts.forEach(([a,b])=>cross(x,px(a),py(b)))}
 drawG65();
@@ -512,22 +512,22 @@ let v66=null;
 const CARDS66={co2:[['mass of sodium hydrogencarbonate added','iv'],['number of bubbles per minute','dv'],['temperature of the water (water-bath)','cv'],['distance of the lamp (light intensity)','cv'],['same piece / length of plant','cv'],['volume of water','cv']],
  temp:[['temperature of the water','iv'],['number of bubbles per minute','dv'],['mass of sodium hydrogencarbonate added','cv'],['distance of the lamp (light intensity)','cv'],['same piece / length of plant','cv'],['volume of water','cv']]};
 let sel66=null,p66got=0,p66n=0;
-function pick66(v){v66=v;$('v66co2').className='btn '+(v=='co2'?'':'o');$('v66t').className='btn '+(v=='temp'?'':'o');$('plan66').style.display='block';$('exp66').style.display='none';
- p66got=0;p66n=0;setScore('p66',0,6,false);['iv','dv','cv'].forEach(k=>{const b=$('b66-'+k);b.querySelectorAll('.chip').forEach(c=>c.remove());b.onclick=()=>put66(k);b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();put66(k)}});
- const bank=$('bank66');bank.innerHTML='';shuffle(CARDS66[v]).forEach(([t,k])=>{const c=document.createElement('span');c.className='chip';c.textContent=t;c.dataset.k=k;c.draggable=true;c.onclick=e=>{e.stopPropagation();bank.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');sel66=c};c.ondragstart=()=>sel66=c;bank.appendChild(c)});$('fb-66p').className='fb'}
+function pick66(v){v66=v;labById('v66co2').className='btn '+(v=='co2'?'':'o');labById('v66t').className='btn '+(v=='temp'?'':'o');labById('plan66').style.display='block';labById('exp66').style.display='none';
+ p66got=0;p66n=0;setScore('p66',0,6,false);['iv','dv','cv'].forEach(k=>{const b=labById('b66-'+k);b.querySelectorAll('.chip').forEach(c=>c.remove());b.onclick=()=>put66(k);b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();put66(k)}});
+ const bank=labById('bank66');bank.innerHTML='';shuffle(CARDS66[v]).forEach(([t,k])=>{const c=document.createElement('span');c.className='chip';c.textContent=t;c.dataset.k=k;c.draggable=true;c.onclick=e=>{e.stopPropagation();bank.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');sel66=c};c.ondragstart=()=>sel66=c;bank.appendChild(c)});labById('fb-66p').className='fb'}
 function put66(k){if(!sel66)return;const c=sel66;sel66=null;const ok=c.dataset.k==k;p66n++;if(ok)p66got++;
- const t=document.createElement('span');t.className='chip';t.style.background=ok?'#DCFCE7':'#FEE2E2';t.textContent=(ok?'✔ ':'✘ ')+c.textContent;$('b66-'+(ok?k:c.dataset.k)).appendChild(t);c.remove();
- setScore('p66',p66got,6,p66n==6);if(p66n==6){fb('fb-66p',p66got==6?'ok':'bad',`Plan score: <b>${p66got}/6</b>. Wrong cards were moved to the right box. Now carry out your experiment.`);$('exp66').style.display='block';setup66()}}
+ const t=document.createElement('span');t.className='chip';t.style.background=ok?'#DCFCE7':'#FEE2E2';t.textContent=(ok?'✔ ':'✘ ')+c.textContent;labById('b66-'+(ok?k:c.dataset.k)).appendChild(t);c.remove();
+ setScore('p66',p66got,6,p66n==6);if(p66n==6){fb('fb-66p',p66got==6?'ok':'bad',`Plan score: <b>${p66got}/6</b>. Wrong cards were moved to the right box. Now carry out your experiment.`);labById('exp66').style.display='block';setup66()}}
 const VALS66={co2:[0,0.1,0.2,0.4,0.8],temp:[10,20,30,40,50]};
 function rate66(v,x){if(v=='co2')return 3+26*x/(x+0.15);const T=[[10,6],[20,13],[30,24],[35,27],[40,21],[50,3]];for(let i=0;i<T.length-1;i++)if(x<=T[i+1][0]){const [a,ra]=T[i],[b,rb]=T[i+1];return ra+(rb-ra)*(x-a)/(b-a)}return 3}
 let R66={};
-function setup66(){R66={};const t=$('tab66');t.innerHTML=`<tr><th>${v66=='co2'?'Mass of NaHCO₃ / g':'Temperature / °C'}</th><th>1st</th><th>2nd</th><th>3rd</th><th>Mean bubbles per minute</th></tr>`;drawBeaker66(null);drawG66();
+function setup66(){R66={};const t=labById('tab66');t.innerHTML=`<tr><th>${v66=='co2'?'Mass of NaHCO₃ / g':'Temperature / °C'}</th><th>1st</th><th>2nd</th><th>3rd</th><th>Mean bubbles per minute</th></tr>`;drawBeaker66(null);drawG66();
  mcq('q66','q66',v66=='co2'?[
   {n:1,q:'Which is the best conclusion?',o:['As CO₂ concentration increases, the rate increases, then levels off','As CO₂ concentration increases, the rate keeps increasing forever','CO₂ has no effect on the rate','The rate decreases as CO₂ increases'],a:0,e:'At high CO₂ another factor (light or temperature) becomes limiting.'},
   {n:2,q:'Why is there still a small rate with 0 g sodium hydrogencarbonate?',o:['Tap water already contains some dissolved carbon dioxide','The plant makes CO₂ in photosynthesis','Light makes bubbles','Sodium hydrogencarbonate is still present in the plant'],a:0,e:'Some CO₂ is already dissolved in the water (and some comes from the plant’s respiration).'}]:[
   {n:1,q:'Which is the best conclusion?',o:['The rate increases up to an optimum (about 35 °C), then decreases','The rate increases at every temperature','Temperature has no effect','The rate is highest at 10 °C'],a:0,e:'Like any enzyme-controlled process.'},
   {n:2,q:'Why does the rate fall at 50 °C?',o:['Enzymes in the chloroplasts are denatured – the active site changes shape','The plant runs out of light','CO₂ cannot dissolve at all','Oxygen bubbles are too big'],a:0,e:'Photosynthesis is controlled by enzymes.'}]);setScore('q66',0,2,false)}
-function drawBeaker66(val){const c=$('cv66'),x=c.getContext('2d');x.clearRect(0,0,600,300);
+function drawBeaker66(val){const c=labById('cv66'),x=c.getContext('2d');x.clearRect(0,0,600,300);
  x.fillStyle=v66=='temp'?'#FEE2E2':'#fff';if(v66=='temp'){x.fillStyle='#DBEAFE';x.fillRect(180,90,240,190);x.fillStyle='#333';x.font='12px Segoe UI';x.fillText('water-bath',186,275)}
  x.strokeStyle='#334155';x.lineWidth=3;x.beginPath();x.moveTo(240,60);x.lineTo(240,260);x.lineTo(360,260);x.lineTo(360,60);x.stroke();x.lineWidth=1;x.fillStyle='rgba(191,219,254,.75)';x.fillRect(242,90,116,168);
  x.strokeStyle='#2F6B25';x.lineWidth=3;x.beginPath();x.moveTo(300,252);x.lineTo(300,140);x.stroke();for(let k=0;k<7;k++){x.fillStyle='#4E9F3D';for(const s of[-1,1]){x.beginPath();x.ellipse(300+s*11,245-k*14,11,4,s*.5,0,7);x.fill()}}
@@ -536,13 +536,13 @@ function drawBeaker66(val){const c=$('cv66'),x=c.getContext('2d');x.clearRect(0,
  if(v66=='temp'&&val!==null){x.fillStyle='#B91C1C';x.fillRect(390,100,6,140);x.fillStyle='#fff';x.fillRect(391,100,4,140-Math.min(130,val*2.6))}
  bub66.forEach(b=>{x.fillStyle='#fff';x.strokeStyle='#60A5FA';x.beginPath();x.arc(300+b.dx,b.y,3.5,0,7);x.fill();x.stroke()})}
 let bub66=[];
-function drawG66(){const x=$('g66').getContext('2d');const co2=v66=='co2';const {px,py}=axes(x,560,380,60,50,co2?0.8:50,30,co2?'Mass of sodium hydrogencarbonate / g':'Temperature / °C','Mean number of bubbles per minute',co2?0.2:10,5);
+function drawG66(){const x=labById('g66').getContext('2d');const co2=v66=='co2';const {px,py}=axes(x,560,380,60,50,co2?0.8:50,30,co2?'Mass of sodium hydrogencarbonate / g':'Temperature / °C','Mean number of bubbles per minute',co2?0.2:10,5);
  const pts=Object.keys(R66).map(Number).sort((a,b)=>a-b).map(k=>[k,R66[k].reduce((a,b)=>a+b,0)/3]);x.strokeStyle='#56398A';x.lineWidth=1.5;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(px(a),py(b)):x.moveTo(px(a),py(b)));x.stroke();pts.forEach(([a,b])=>cross(x,px(a),py(b)))}
-async function run66(){$('run66').disabled=true;R66={};const t=$('tab66');while(t.rows.length>1)t.deleteRow(1);
+async function run66(){labById('run66').disabled=true;R66={};const t=labById('tab66');while(t.rows.length>1)t.deleteRow(1);
  for(const val of VALS66[v66]){const r=rate66(v66,val);const tries=[0,1,2].map(()=>Math.max(0,Math.round(r+(Math.random()-.5)*r*0.16)));
   bub66=[];await anim(1500,p=>{if(Math.random()<r/30)bub66.push({y:140,dx:(Math.random()-.5)*4});bub66.forEach(b=>b.y-=2.5);bub66=bub66.filter(b=>b.y>92);drawBeaker66(val)});
   R66[val]=tries;const tr=t.insertRow();tr.innerHTML=`<td>${val}</td><td>${tries[0]}</td><td>${tries[1]}</td><td>${tries[2]}</td><td>${(tries.reduce((a,b)=>a+b,0)/3).toFixed(1)}</td>`;drawG66()}
- $('run66').disabled=false}
+ labById('run66').disabled=false}
 
 /* ---------- 6.7 indicator ---------- */
 const TUBES=[['A','plant, light',true,false],['B','no plant, light',false,false],['C','plant, dark',true,true],['D','no plant, dark',false,true]];
@@ -556,13 +556,13 @@ function draw67(){const s=st67;let h=`<rect x="30" y="230" width="440" height="2
   if(dark&&s.covered)h+=`<rect x="${x-20}" y="36" width="40" height="206" rx="6" fill="#151515"/><text x="${x}" y="140" fill="#aaa" font-size="11" text-anchor="middle" transform="rotate(-90 ${x} 140)">black paper</text>`;
   h+=`<text x="${x}" y="272" text-anchor="middle" font-size="16" font-weight="700">${id}</text><text x="${x}" y="292" text-anchor="middle" font-size="12">${desc}</text>`});
  if(s.t>0)h+=`<text x="480" y="30" font-size="26">💡</text>`;
- $('svg67').innerHTML=h}
+ labById('svg67').innerHTML=h}
 draw67();
-(function(){const c=$('pred67');TUBES.forEach(([id,desc])=>{const d=document.createElement('div');d.className='row sans';d.innerHTML=`<b style="width:20px">${id}</b><span style="width:110px">${desc}</span><select data-id="${id}" style="width:auto"><option value="">predict…</option><option>purple</option><option>red</option><option>yellow</option></select>`;c.appendChild(d)});
- c.querySelectorAll('select').forEach(s=>s.onchange=()=>{const all=[...c.querySelectorAll('select')].every(x=>x.value);$('run67').disabled=!all})})();
+(function(){const c=labById('pred67');TUBES.forEach(([id,desc])=>{const d=document.createElement('div');d.className='row sans';d.innerHTML=`<b style="width:20px">${id}</b><span style="width:110px">${desc}</span><select data-id="${id}" style="width:auto"><option value="">predict…</option><option>purple</option><option>red</option><option>yellow</option></select>`;c.appendChild(d)});
+ c.querySelectorAll('select').forEach(s=>s.onchange=()=>{const all=[...c.querySelectorAll('select')].every(x=>x.value);labById('run67').disabled=!all})})();
 setScore('p67',0,4,false);
-async function run67(){$('run67').disabled=true;$('pred67').querySelectorAll('select').forEach(s=>s.disabled=true);await anim(3500,p=>{st67.t=2*p;$('tm67').textContent=(2*p).toFixed(1)+' h';draw67()});$('unc67').disabled=false;fb('fb-67','neu','Two hours have passed. Tube A has changed colour. Now remove the black paper from C and D.')}
-function uncover67(){st67.covered=false;draw67();$('unc67').disabled=true;let got=0;const lines=[];$('pred67').querySelectorAll('select').forEach(s=>{const id=s.dataset.id,ok=s.value==ANS67[id];if(ok)got++;lines.push(`${id}: you said <b>${s.value}</b> – actual <b>${ANS67[id]}</b> ${ok?'✔':'✘'}`)});
+async function run67(){labById('run67').disabled=true;labById('pred67').querySelectorAll('select').forEach(s=>s.disabled=true);await anim(3500,p=>{st67.t=2*p;labById('tm67').textContent=(2*p).toFixed(1)+' h';draw67()});labById('unc67').disabled=false;fb('fb-67','neu','Two hours have passed. Tube A has changed colour. Now remove the black paper from C and D.')}
+function uncover67(){st67.covered=false;draw67();labById('unc67').disabled=true;let got=0;const lines=[];labById('pred67').querySelectorAll('select').forEach(s=>{const id=s.dataset.id,ok=s.value==ANS67[id];if(ok)got++;lines.push(`${id}: you said <b>${s.value}</b> – actual <b>${ANS67[id]}</b> ${ok?'✔':'✘'}`)});
  setScore('p67',got,4,true);fb('fb-67',got==4?'ok':'bad',lines.join('<br>')+`<br>Prediction score: <b>${got}/4</b>`)}
 mcq('q67','q67',[
  {n:1,q:'Which tube had the LEAST carbon dioxide at the end?',o:['A – plant in the light (purple)','B – no plant in the light (red)','C – plant in the dark (yellow)','D – no plant in the dark (red)'],a:0,e:'Purple = no CO₂.'},
@@ -573,7 +573,7 @@ mcq('q67','q67',[
 /* ---------- limiting factors ---------- */
 const LFC=[{n:'0.04% CO₂, 20 °C',P:10,c:'#2563EB'},{n:'0.1% CO₂, 20 °C',P:16,c:'#16A34A'},{n:'0.1% CO₂, 30 °C',P:22,c:'#DC2626'}];
 function lfr(P,I){return P*(1-Math.exp(-I/(P/7)))}
-function drawLF(){const x=$('cvlf').getContext('2d');const {px,py}=axes(x,600,420,60,50,10,25,'Light intensity / arbitrary units','Rate of photosynthesis / a.u.',2,5);
+function drawLF(){const x=labById('cvlf').getContext('2d');const {px,py}=axes(x,600,420,60,50,10,25,'Light intensity / arbitrary units','Rate of photosynthesis / a.u.',2,5);
  document.querySelectorAll('.lfc').forEach(cb=>{if(!cb.checked)return;const k=+cb.value,L=LFC[k];x.strokeStyle=L.c;x.lineWidth=2.5;x.beginPath();for(let I=0;I<=10;I+=.1){const X=px(I),Y=py(lfr(L.P,I));I?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();x.lineWidth=1;x.fillStyle=L.c;x.font='bold 12px Segoe UI';x.fillText(L.n,px(6.2),py(L.P)-8)});
  const P=[['P',1,0],['Q',8,0],['R',8,1]];x.font='bold 15px Segoe UI';P.forEach(([n,I,k])=>{const X=px(I),Y=py(lfr(LFC[k].P,I));x.fillStyle='#111';x.beginPath();x.arc(X,Y,5,0,7);x.fill();x.fillText(n,X+6,Y+18)})}
 document.querySelectorAll('.lfc').forEach(cb=>cb.onchange=drawLF);
@@ -598,16 +598,16 @@ mcq('quiz','quiz',[
 
 /* ---------- results ---------- */
 const NAMES={leaf:'Leaf: labels',leafq:'Leaf: functions',m61:'6.1 method order',q61:'6.1 questions',m62:'6.2 method order',q62:'6.2 questions',m63:'6.3 method order',q63:'6.3 questions',m64:'6.4 method order',q64:'6.4 questions',d65:'6.5 results table',m65:'6.5 means',q65:'6.5 questions',p66:'6.6 plan',q66:'6.6 questions',p67:'6.7 predictions',q67:'6.7 questions',lf:'Limiting factors',quiz:'Quiz'};
-function resText(){let g=0,m=0;const lines=Object.entries(NAMES).map(([k,n])=>{const v=S[k]||{got:0,max:0};g+=v.got;m+=v.max;return `${n}: ${v.got}/${v.max}${v.done?'':' (not finished)'}`});
- return {g,m,txt:`IGCSE Biology Chapter 6 Plant Nutrition Virtual Lab results\nName: ${$('sname2').value||$('sname').value}\nClass: ${$('sclass2').value||$('sclass').value}\nDate: ${new Date().toLocaleString()}\n\n${lines.join('\n')}\n\nTOTAL: ${g}/${m} (${m?Math.round(g/m*100):0}%)`}}
-function showResults(){['sname','sclass','temail'].forEach(id=>{if(!$(id+'2').value)$(id+'2').value=$(id).value});const r=resText();$('rbig').textContent=(r.m?Math.round(r.g/r.m*100):0)+'%';$('rline').textContent=`${r.g} out of ${r.m} marks`;
- $('rtab').innerHTML='<tr><th>Part</th><th>Score</th></tr>'+Object.entries(NAMES).map(([k,n])=>{const v=S[k]||{got:0,max:0};return `<tr><td>${n}</td><td>${v.got}/${v.max} ${v.done?'✔':'<span style="color:#B45309">…</span>'}</td></tr>`}).join('')}
-['sname2','sclass2','temail2'].forEach(id=>{$(id).oninput=()=>{const b=id.slice(0,-1);$(b).value=$(id).value;store.set(b,$(id).value)}});
-function submitMail(){const em=$('temail2').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){fb('sendfb','bad','Please type your teacher’s email address.');return}
- if(!$('sname2').value.trim()){fb('sendfb','bad','Please type your name.');return}const r=resText();
- location.href=`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent('Ch6 Virtual Lab – '+$('sname2').value+' '+$('sclass2').value)}&body=${encodeURIComponent(r.txt)}`;fb('sendfb','ok','Your email app should open now. Check the message and press <b>Send</b>.')}
+function resText(){let g=0,m=0;const lines=Object.entries(NAMES).map(([k,n])=>{const v=labState[k]||{got:0,max:0};g+=v.got;m+=v.max;return `${n}: ${v.got}/${v.max}${v.done?'':' (not finished)'}`});
+ return {g,m,txt:`IGCSE Biology Chapter 6 Plant Nutrition Virtual Lab results\nName: ${labById('sname2').value||labById('sname').value}\nClass: ${labById('sclass2').value||labById('sclass').value}\nDate: ${new Date().toLocaleString()}\n\n${lines.join('\n')}\n\nTOTAL: ${g}/${m} (${m?Math.round(g/m*100):0}%)`}}
+function showResults(){['sname','sclass','temail'].forEach(id=>{if(!labById(id+'2').value)labById(id+'2').value=labById(id).value});const r=resText();labById('rbig').textContent=(r.m?Math.round(r.g/r.m*100):0)+'%';labById('rline').textContent=`${r.g} out of ${r.m} marks`;
+ labById('rtab').innerHTML='<tr><th>Part</th><th>Score</th></tr>'+Object.entries(NAMES).map(([k,n])=>{const v=labState[k]||{got:0,max:0};return `<tr><td>${n}</td><td>${v.got}/${v.max} ${v.done?'✔':'<span style="color:#B45309">…</span>'}</td></tr>`}).join('')}
+['sname2','sclass2','temail2'].forEach(id=>{labById(id).oninput=()=>{const b=id.slice(0,-1);labById(b).value=labById(id).value;store.set(b,labById(id).value)}});
+function submitMail(){const em=labById('temail2').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){fb('sendfb','bad','Please type your teacher’s email address.');return}
+ if(!labById('sname2').value.trim()){fb('sendfb','bad','Please type your name.');return}const r=resText();
+ location.href=`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent('Ch6 Virtual Lab – '+labById('sname2').value+' '+labById('sclass2').value)}&body=${encodeURIComponent(r.txt)}`;fb('sendfb','ok','Your email app should open now. Check the message and press <b>Send</b>.')}
 function copyRes(){const t=resText().txt;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>fb('sendfb','ok','Copied! Paste it into an email or message.')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');fb('sendfb','ok','Copied!')}catch(e){fb('sendfb','bad','Copy not allowed – use Download.')}a.remove()})}
-function downloadRes(){const t=resText().txt;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=`Ch6_Lab_${($('sname2').value||'student').replace(/\s+/g,'_')}.txt`;a.click()}
+function downloadRes(){const t=resText().txt;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=`Ch6_Lab_${(labById('sname2').value||'student').replace(/\s+/g,'_')}.txt`;a.click()}
 setScore('d65',0,5,false);setScore('m65',0,5,false);setScore('p66',0,6,false);setScore('q66',0,2,false);
 go('start');
 
@@ -741,7 +741,7 @@ try{noteBox.value=localStorage.getItem(NPFX+'reflection')||''}catch(e){}
 noteBox.oninput=()=>{try{localStorage.setItem(NPFX+'reflection',noteBox.value)}catch(e){}};
 const baseResText=resText;resText=function(){const r=baseResText();r.txt+='\n\nReflection / 实验反思:\n'+(noteBox.value.trim()||'—')+'\n';return r};
 const featureRow=(document.getElementById('enhprint')||{}).parentNode||card;featureRow.insertAdjacentHTML('beforeend','<button class="btn o" id="enhcsv">Download marks (.csv) 成绩CSV</button><button class="btn o" id="enhreset" style="color:#B91C1C;border-color:#B91C1C">🗑 Reset progress 重置全部进度</button>');
-document.getElementById('enhcsv').onclick=()=>{const r=resText(),rows=[['Section','Marks awarded','Marks available','Finished']];Object.entries(NAMES).forEach(([k,n])=>{const v=S[k]||{got:0,max:0};rows.push([n,v.got,v.max,v.done?'yes':'no'])});rows.push(['TOTAL',r.g,r.m,''],['Percentage',(r.m?Math.round(r.g/r.m*100):0)+'%','',''],['Reflection',noteBox.value,'','']);const csv='\ufeff'+rows.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download=NPFX.replace(/_$/,'')+'_marks.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)};
+document.getElementById('enhcsv').onclick=()=>{const r=resText(),rows=[['Section','Marks awarded','Marks available','Finished']];Object.entries(NAMES).forEach(([k,n])=>{const v=labState[k]||{got:0,max:0};rows.push([n,v.got,v.max,v.done?'yes':'no'])});rows.push(['TOTAL',r.g,r.m,''],['Percentage',(r.m?Math.round(r.g/r.m*100):0)+'%','',''],['Reflection',noteBox.value,'','']);const csv='\ufeff'+rows.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download=NPFX.replace(/_$/,'')+'_marks.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)};
 document.getElementById('enhreset').onclick=()=>{if(!window.confirm('Reset ALL activities, quiz answers, marks and reflections for this chapter on this device?\n确定要清除本章的所有活动、测验答案、成绩和反思吗？此操作无法撤销。'))return;try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(NPFX)===0)keys.push(k)}keys.forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
 
 /* shuffle question order (options were already shuffled by mcq) */

@@ -63,6 +63,17 @@ footer{padding:16px 20px;color:var(--mute);font-size:12.5px;text-align:center}
 .featchip{display:inline-block;background:#fff;border:1.5px solid var(--acc);color:var(--acc2);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;margin:3px;cursor:pointer;font-family:"Segoe UI",sans-serif}
 .featchip.on{background:var(--acc);color:#fff}
 .rulerwrap{position:relative;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.specpick{background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px;min-height:164px;text-align:center;cursor:pointer;color:var(--navy)}
+.specpick:hover{border-color:var(--acc);background:var(--pale)}.specpick.on{border-color:var(--acc);background:var(--pale);box-shadow:0 0 0 2px #BEE3DE}
+.specpick svg{width:100%;height:104px;display:block}.specpick .specname{display:block;margin-top:2px}
+.cn-inline{display:block;font-family:"Segoe UI","PingFang SC",sans-serif;font-size:13px;color:var(--mute);font-style:normal;font-weight:400}body.zhoff .cn-inline{display:none}
+.measure-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,1fr);gap:18px;align-items:start;margin-top:12px}.measure-layout>*{min-width:0}
+.measure-scroll{width:100%;max-width:100%;overflow:auto;max-height:520px;background:#F8FAF7;border:1px solid #A7B9B2;border-radius:10px;overscroll-behavior:contain}
+#measureSvg{display:block;min-width:100%}#dragRuler{cursor:grab;touch-action:none;user-select:none;outline:none}#dragRuler.dragging{cursor:grabbing}#dragRuler:focus-visible .ruler-focus{stroke:#F59E0B;stroke-width:4}
+.measure-controls{background:var(--pale);border:1px solid #BEE3DE;border-radius:10px;padding:14px 16px}.measure-controls h4{margin:4px 0;color:var(--navy);font-size:18px}.measure-controls label{display:block;font-family:"Segoe UI","PingFang SC",sans-serif;font-weight:700;margin-top:12px}.measure-controls input[type=range]{width:100%;min-height:44px;accent-color:var(--acc)}
+.measure-reading{display:flex;gap:8px;align-items:center;margin-top:6px}.measure-reading input{width:100px;min-height:44px}.measure-actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.measure-actions .btn{min-height:44px;margin-right:0}
+#alignmentText{padding:8px 10px;border-radius:7px;background:#fff;font-family:"Segoe UI","PingFang SC",sans-serif;font-size:14px}#alignmentText.good{color:#15803D}#alignmentText.bad{color:#92400E}
+@media(max-width:800px){.measure-layout{grid-template-columns:1fr}.measure-scroll{max-height:430px}.specpick{min-height:150px}.specpick svg{height:92px}}
 
 header:has(>.lab-home){display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .lab-home{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:2px solid #0B2161;border-radius:8px;background:#fff;color:#0B2161;font-family:"Segoe UI",Calibri,"PingFang SC",sans-serif;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
@@ -86,24 +97,49 @@ header:has(>.lab-home){display:flex;justify-content:space-between;align-items:ce
 <div class="es">
   <div class="esbar">EXPERIMENTAL SKILLS 1.1</div>
   <div class="esbody">
-    <p class="estitle">Measuring the size of specimens</p>
-    <p>Biologists record the size of organisms in <strong>millimetres (mm)</strong>. In this activity you will read a ruler placed against each specimen — exactly as you would with a real specimen in the lab.</p>
-    <div class="need sans">
-      <h4>You will need:</h4>
-      <ul><li>the on-screen ruler (already placed against each specimen)</li><li>your results table below</li></ul>
-    </div>
-    <div class="safety"><strong>How to read it:</strong> each long numbered line is 10&nbsp;mm (1&nbsp;cm). Each small line is 1&nbsp;mm. Read the mark level with the <em>longest point</em> of the organism.</div>
+    <p class="estitle">Measuring the size of specimens <span class="cn-inline" lang="zh-Hans">测量标本的大小</span></p>
+    <p>Biologists record size in <strong>millimetres (mm)</strong>. Choose one specimen, place the ruler yourself, then read its greatest length. <span class="cn-inline" lang="zh-Hans">选择一个标本，自己摆放尺子，再读取标本的最大长度。</span></p>
+    <div class="safety"><strong>Ruler divisions:</strong> each long numbered line is 10&nbsp;mm (1&nbsp;cm); each small line is 1&nbsp;mm. Zooming makes the specimen and ruler larger together — it does not change the real measurement. <span class="cn-inline" lang="zh-Hans">长数字线间隔为 10 毫米，小刻度为 1 毫米。放大时标本和尺子一起变大，实际测量值不变。</span></div>
 
-    <div class="specgrid" id="specGrid"></div>
+    <p class="estitle">Step 1 — select a specimen <span class="cn-inline" lang="zh-Hans">第一步：选择一个标本</span></p>
+    <div class="specgrid" id="specGrid" role="group" aria-label="Select a specimen to measure"></div>
+
+    <div class="card" id="measureBench" hidden>
+      <div class="measure-layout">
+        <div>
+          <div class="measure-scroll" id="measureScroll">
+            <svg id="measureSvg" viewBox="0 0 400 260" role="img" aria-labelledby="measureTitle">
+              <title id="measureTitle">Selected specimen and movable millimetre ruler</title>
+              <g id="specimenLayer"></g>
+              <g id="endGuide" aria-hidden="true"><line stroke="#0F766E" stroke-width="1.5" stroke-dasharray="5 4"/><circle r="4" fill="#0F766E"/></g>
+              <g id="dragRuler" tabindex="0" role="img" aria-label="Draggable millimetre ruler. Drag to align zero with the left edge. Use arrow keys to move; hold Shift for larger steps."></g>
+            </svg>
+          </div>
+          <p class="tip">Drag the ruler, or focus it and use the arrow keys. Scroll the bench sideways after zooming. <span class="cn-inline" lang="zh-Hans">拖动尺子；也可选中尺子后使用方向键。放大后可左右滑动查看。</span></p>
+        </div>
+        <div class="measure-controls">
+          <p class="estitle">Step 2 — align zero <span class="cn-inline" lang="zh-Hans">第二步：将尺子的 0 对准标本左端</span></p>
+          <h4 id="selectedName"></h4>
+          <p id="alignmentText" role="status"></p>
+          <label for="zoomRange">Magnify the view 放大视图 <output id="zoomValue" for="zoomRange">×1.00</output></label>
+          <input type="range" id="zoomRange" min="1" max="2" step="0.25" value="1" aria-describedby="zoomHelp">
+          <div class="measure-actions"><button class="btn sec" id="zoomOutBtn" type="button">− Zoom out</button><button class="btn sec" id="zoomInBtn" type="button">+ Zoom in</button></div>
+          <span id="zoomHelp" class="tip">Both specimen and ruler change together. 标本和尺子同步放大。</span>
+          <label for="measureInput">Step 3 — endpoint reading (mm) <span class="cn-inline" lang="zh-Hans">第三步：读取虚线终点对应的毫米刻度</span></label>
+          <div class="measure-reading"><input type="number" id="measureInput" min="0" step="1" inputmode="decimal" placeholder="mm"><button class="btn" id="recordMeasure" type="button">Check &amp; record</button></div>
+          <div class="measure-actions"><button class="btn sec" id="resetRuler" type="button">Reset ruler 重置尺子</button></div>
+          <div id="measureFb" class="fb" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
 
     <div class="card">
-      <h4 style="margin:2px 0 8px;color:var(--acc)">Results table</h4>
-      <table id="resTable">
-        <tr><th>Specimen</th><th>Your measurement (mm)</th><th>Check</th></tr>
-      </table>
-      <p class="tip">Type your reading for each specimen, then press “Check all”. A correct reading is within ±1&nbsp;mm.</p>
-      <button class="btn" id="checkAll">Check all</button>
-      <span id="scoreLine" class="fb"></span>
+      <h4 style="margin:2px 0 8px;color:var(--acc)">Results table 结果表</h4>
+      <div style="overflow:auto"><table id="resTable">
+        <tr><th>Specimen 标本</th><th>Your measurement (mm) 你的测量值</th><th>Check 检查</th></tr>
+      </table></div>
+      <p class="tip">Measure all six specimens. A correct reading is within ±1&nbsp;mm. 完成全部六个标本；误差在 ±1 毫米内即为正确。</p>
+      <span id="scoreLine" class="fb" role="status">Score: 0 / 6</span>
     </div>
   </div>
 </div>
@@ -196,49 +232,120 @@ function svgSnake(c){return `<svg viewBox="0 0 200 120"><path d="M16 84 Q50 84 6
 function svgWorm(c){return `<svg viewBox="0 0 200 120"><path d="M14 84 Q60 60 100 76 Q140 92 186 66" stroke="${c}" stroke-width="15" fill="none" stroke-linecap="round"/><g stroke="#1f2937" stroke-width="1.6" fill="none"><path d="M34 74 l4 10 M54 70 l4 10 M74 70 l3 10 M94 74 l2 10 M114 80 l0 10 M134 82 l-2 10 M154 78 l-4 10 M172 70 l-5 9"/></g></svg>`}
 
 /* ---------------- ES 1.1 measuring ---------------- */
-/* ruler: 0 at viewBox x=8, 2.4 px per mm. Each organism is translated so its
-   leftmost point sits exactly on 0; mm = (rightmost viewBox x - 8) / 2.4. */
+/* In the original artwork every left edge is x=8. The nested SVG uses
+   400/240 = 5/3 px per artwork unit, so its left edge is 45 in bench units.
+   One millimetre is four bench units on BOTH specimen and ruler. */
 function align(svgStr,tx){
  return svgStr.replace('<svg viewBox="0 0 200 120">','<svg viewBox="0 0 200 120"><g transform="translate('+tx+',0)">').replace('</svg>','</g></svg>');
 }
 const SPECS=[
- {id:'fish', name:'Fish', svg:align(svgFish('#7DD3FC'),-12), mm:70},   // spans x 8→177
- {id:'bird', name:'Bird', svg:align(svgBird('#FCD34D'),-14), mm:65},   // spans x 8→164
- {id:'ant', name:'Ant', svg:align(svgAnt('#B45309'),-18), mm:58},      // spans x 8→148
- {id:'spider',name:'Spider', svg:align(svgSpider('#9CA3AF'),-48), mm:39}, // spans x 8→102
- {id:'fern', name:'Fern frond', svg:align(svgFern('#16A34A'),-50), mm:35}, // spans x 8→92
- {id:'flower',name:'Flower', svg:align(svgFlower('#F472B6'),-64), mm:25}  // spans x 8→68
+ {id:'fish', name:'Fish', cn:'鱼', svg:align(svgFish('#7DD3FC'),-12), mm:70},
+ {id:'bird', name:'Bird', cn:'鸟', svg:align(svgBird('#FCD34D'),-14), mm:65},
+ {id:'ant', name:'Ant', cn:'蚂蚁', svg:align(svgAnt('#B45309'),-18), mm:58},
+ {id:'spider',name:'Spider', cn:'蜘蛛', svg:align(svgSpider('#9CA3AF'),-48), mm:39},
+ {id:'fern', name:'Fern frond', cn:'蕨叶', svg:align(svgFern('#16A34A'),-50), mm:35},
+ {id:'flower',name:'Flower', cn:'花', svg:align(svgFlower('#F472B6'),-64), mm:25}
 ];
-/* ruler svg: 0..80mm across 200px wide viewBox aligned under specimen */
-function rulerSVG(){let ticks='';for(let m=0;m<=80;m++){const x=8+m*2.4;const big=m%10===0;ticks+=`<line x1="${x}" y1="0" x2="${x}" y2="${big?14:(m%5===0?10:7)}" stroke="#111827" stroke-width="${big?1.6:1}"/>${big?`<text x="${x}" y="24" font-size="8" text-anchor="middle" font-family="Segoe UI,sans-serif">${m}</text>`:''}`}return `<svg viewBox="0 0 200 28" style="width:100%;height:28px;background:linear-gradient(#FEF3C7,#FDE68A);border-top:1px solid #D4D4D8">${ticks}</svg>`}
-const grid=document.getElementById('specGrid');
-const tbl=document.getElementById('resTable');
-SPECS.forEach((s,i)=>{
- const card=document.createElement('div');card.className='speccard';
- card.innerHTML=`${s.svg}<div class="specname">${s.name}</div>${rulerSVG()}
-  <div class="measurebox on" style="display:block">
-   <input type="number" id="in-${s.id}" style="width:70px" placeholder="mm"> <span class="unit">mm</span>
-   <div class="fb" id="fb-${s.id}"></div>
-  </div>`;
- grid.appendChild(card);
+const SPEC_LEFT=45,PX_PER_MM=4;
+const grid=document.getElementById('specGrid'),tbl=document.getElementById('resTable');
+const bench11=document.getElementById('measureBench'),scroll11=document.getElementById('measureScroll');
+const svg11=document.getElementById('measureSvg'),specimenLayer=document.getElementById('specimenLayer');
+const endGuide=document.getElementById('endGuide'),ruler11=document.getElementById('dragRuler');
+const input11=document.getElementById('measureInput'),fb11=document.getElementById('measureFb');
+const align11=document.getElementById('alignmentText'),zoom11=document.getElementById('zoomRange');
+const MEASURE_RESULTS={};
+let selectedSpec=null,rulerX=8,rulerY=202,measureZoom=1,drag11=null;
+
+SPECS.forEach(s=>{
+ const b=document.createElement('button');b.type='button';b.className='specpick';b.dataset.spec=s.id;b.setAttribute('aria-pressed','false');
+ b.innerHTML=s.svg+'<span class="specname">'+s.name+'</span><span class="cn-inline" lang="zh-Hans">'+s.cn+'</span>';
+ b.addEventListener('click',()=>selectSpecimen(s));grid.appendChild(b);
  const tr=document.createElement('tr');
- tr.innerHTML=`<td>${s.name}</td><td id="cell-${s.id}">—</td><td id="mark-${s.id}">—</td>`;
+ tr.innerHTML='<td>'+s.name+' · '+s.cn+'</td><td id="cell-'+s.id+'">—</td><td id="mark-'+s.id+'">—</td>';
  tbl.appendChild(tr);
 });
-document.getElementById('checkAll').onclick=()=>{
- let good=0;
- SPECS.forEach(s=>{
-  const v=parseFloat(document.getElementById('in-'+s.id).value);
-  const fb=document.getElementById('fb-'+s.id);
-  const cell=document.getElementById('cell-'+s.id);
-  const mark=document.getElementById('mark-'+s.id);
-  if(isNaN(v)){fb.textContent='enter a number';fb.className='fb bad';return}
-  cell.textContent=v+' mm';
-  if(Math.abs(v-s.mm)<=1){good++;fb.textContent='✓ correct ('+s.mm+' mm)';fb.className='fb good';mark.textContent='✓'}
-  else{fb.textContent='✗ actual '+s.mm+' mm — look again';fb.className='fb bad';mark.textContent='✗ '+s.mm+' mm'}
- });
- document.getElementById('scoreLine').textContent='  Score: '+good+' / '+SPECS.length;
-};
+let rulerArt='<rect class="ruler-focus" x="-5" y="-5" width="335" height="54" rx="5" fill="#FEF3C7" stroke="#78716C" stroke-width="1.2"/>';
+rulerArt+='<rect x="-5" y="-5" width="335" height="54" rx="5" fill="transparent"/>';
+for(let m=0;m<=80;m++){
+ const x=m*PX_PER_MM,big=m%10===0,mid=m%5===0;
+ rulerArt+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="'+(big?19:(mid?14:9))+'" stroke="#1F2937" stroke-width="'+(big?1.5:0.8)+'"/>';
+ if(big)rulerArt+='<text x="'+x+'" y="34" font-size="11" text-anchor="middle" font-family="Segoe UI,sans-serif" fill="#1F2937">'+m+'</text>';
+}
+rulerArt+='<text x="160" y="46" font-size="9" text-anchor="middle" font-family="Segoe UI,sans-serif" fill="#57534E">millimetres · mm</text>';
+ruler11.innerHTML=rulerArt;
+specimenLayer.style.pointerEvents='none';endGuide.style.pointerEvents='none';
+
+function rulerAligned(){return !!selectedSpec&&Math.abs(rulerX-SPEC_LEFT)<=PX_PER_MM}
+function placeRuler(){
+ rulerX=Math.max(0,Math.min(70,rulerX));rulerY=Math.max(170,Math.min(210,rulerY));
+ ruler11.setAttribute('transform','translate('+rulerX+' '+rulerY+')');
+ const ok=rulerAligned();align11.className=ok?'good':'bad';
+ align11.innerHTML=ok?'Zero is aligned. Now read the dashed endpoint on the ruler.<span class="cn-inline" lang="zh-Hans">0 已对准。现在读取虚线终点对应的刻度。</span>':'Drag the ruler so 0 meets the specimen’s left edge.<span class="cn-inline" lang="zh-Hans">拖动尺子，使 0 对准标本的左端。</span>';
+ return ok;
+}
+function updateScore(){
+ const good=SPECS.filter(s=>MEASURE_RESULTS[s.id]&&MEASURE_RESULTS[s.id].correct).length;
+ document.getElementById('scoreLine').textContent='Score: '+good+' / '+SPECS.length;
+}
+function applyZoom(reset=false){
+ const oldWidth=svg11.getBoundingClientRect().width||scroll11.clientWidth||400;
+ const centre=(scroll11.scrollLeft+scroll11.clientWidth/2)/oldWidth;
+ const base=Math.max(340,Math.round(scroll11.clientWidth)),width=Math.round(base*measureZoom);
+ svg11.style.width=width+'px';svg11.style.height=Math.round(width*260/400)+'px';
+ document.getElementById('zoomValue').value='×'+measureZoom.toFixed(2);zoom11.value=String(measureZoom);
+ document.getElementById('zoomOutBtn').disabled=measureZoom<=1;document.getElementById('zoomInBtn').disabled=measureZoom>=2;
+ if(reset)scroll11.scrollLeft=0;else scroll11.scrollLeft=Math.max(0,centre*width-scroll11.clientWidth/2);
+}
+function selectSpecimen(s){
+ selectedSpec=s;rulerX=8;rulerY=202;measureZoom=1;bench11.hidden=false;
+ grid.querySelectorAll('.specpick').forEach(b=>{const on=b.dataset.spec===s.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+ document.getElementById('selectedName').innerHTML=s.name+'<span class="cn-inline" lang="zh-Hans">'+s.cn+'</span>';
+ document.getElementById('measureTitle').textContent=s.name+' with a movable millimetre ruler';
+ specimenLayer.innerHTML=s.svg.replace('<svg ','<svg x="31.6667" y="-15" width="333.3333" height="200" ');
+ const right=SPEC_LEFT+s.mm*PX_PER_MM,guideLine=endGuide.querySelector('line'),guideDot=endGuide.querySelector('circle');
+ guideLine.setAttribute('x1',right);guideLine.setAttribute('x2',right);guideLine.setAttribute('y1','18');guideLine.setAttribute('y2','234');
+ guideDot.setAttribute('cx',right);guideDot.setAttribute('cy','18');
+ input11.value=MEASURE_RESULTS[s.id]?MEASURE_RESULTS[s.id].value:'';fb11.textContent='';fb11.className='fb';
+ placeRuler();applyZoom(true);bench11.scrollIntoView({block:'nearest'});
+}
+function point11(e){
+ const p=svg11.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
+ return p.matrixTransform(svg11.getScreenCTM().inverse());
+}
+ruler11.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;const p=point11(e);drag11={px:p.x,py:p.y,x:rulerX,y:rulerY};
+ ruler11.setPointerCapture(e.pointerId);ruler11.classList.add('dragging');e.preventDefault();
+});
+ruler11.addEventListener('pointermove',e=>{
+ if(!drag11)return;const p=point11(e);rulerX=drag11.x+p.x-drag11.px;rulerY=drag11.y+p.y-drag11.py;placeRuler();
+});
+function stopRuler(e){
+ if(!drag11)return;drag11=null;ruler11.classList.remove('dragging');try{ruler11.releasePointerCapture(e.pointerId)}catch(_){}
+}
+ruler11.addEventListener('pointerup',stopRuler);ruler11.addEventListener('pointercancel',stopRuler);
+ruler11.addEventListener('keydown',e=>{
+ const d=e.shiftKey?4:1;
+ if(e.key==='ArrowLeft')rulerX-=d;else if(e.key==='ArrowRight')rulerX+=d;
+ else if(e.key==='ArrowUp')rulerY-=d;else if(e.key==='ArrowDown')rulerY+=d;else return;
+ e.preventDefault();placeRuler();
+});
+zoom11.addEventListener('input',()=>{measureZoom=Number(zoom11.value);applyZoom()});
+document.getElementById('zoomOutBtn').addEventListener('click',()=>{measureZoom=Math.max(1,measureZoom-.25);applyZoom()});
+document.getElementById('zoomInBtn').addEventListener('click',()=>{measureZoom=Math.min(2,measureZoom+.25);applyZoom()});
+document.getElementById('resetRuler').addEventListener('click',()=>{rulerX=8;rulerY=202;placeRuler();ruler11.focus()});
+document.getElementById('recordMeasure').addEventListener('click',()=>{
+ if(!selectedSpec)return;
+ if(!rulerAligned()){fb11.textContent='Align zero with the left edge before recording. 请先将 0 对准标本左端。';fb11.className='fb bad';ruler11.focus();return}
+ if(input11.value.trim()===''){fb11.textContent='Enter your endpoint reading in millimetres. 请输入毫米读数。';fb11.className='fb bad';input11.focus();return}
+ const value=Number(input11.value),correct=Math.abs(value-selectedSpec.mm)<=1;
+ MEASURE_RESULTS[selectedSpec.id]={value,correct};
+ document.getElementById('cell-'+selectedSpec.id).textContent=value+' mm';
+ document.getElementById('mark-'+selectedSpec.id).textContent=correct?'✓ Correct 正确':'Try again 再试一次';
+ fb11.textContent=correct?'Correct: '+selectedSpec.name+' = '+selectedSpec.mm+' mm. 正确！':'Not yet. The expected reading is '+selectedSpec.mm+' mm. Check the 10 mm and 1 mm divisions, then try again. 请检查 10 毫米和 1 毫米刻度后再试。';
+ fb11.className='fb '+(correct?'good':'bad');updateScore();
+});
+input11.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('recordMeasure').click()}});
+window.addEventListener('resize',()=>{if(selectedSpec)applyZoom()});
 
 /* ---------------- ES 1.2 feature observation ---------------- */
 const zoom=document.getElementById('zoomSvg');
@@ -363,7 +470,7 @@ st.textContent='.lk-es{background:#fff;border-left:3px solid var(--acc,var(--pin
 document.head.appendChild(st);
 const MARKS={},ANS={};let NOTES='';
 try{const s=JSON.parse(localStorage.getItem(LK_PFX+'state')||'{}');if(s.marks)Object.assign(MARKS,s.marks);if(s.ans)Object.assign(ANS,s.ans);if(typeof s.notes==='string')NOTES=s.notes}catch(e){}
-function save(){try{localStorage.setItem(LK_PFX+'state',JSON.stringify({marks:MARKS,ans:ANS,notes:NOTES}))}catch(e){}}
+function save(){if(window.__ebioResetting)return;try{localStorage.setItem(LK_PFX+'state',JSON.stringify({marks:MARKS,ans:ANS,notes:NOTES}))}catch(e){}}
 window.award=function(sec,got,max){const m=MARKS[sec]||(MARKS[sec]={got:0,max:max});m.got=Math.max(m.got,got);m.max=max;renderResults();save()};
 let QUIZ=null;
 try{QUIZ=JSON.parse(localStorage.getItem(LK_PFX+'quiz')||'null')}catch(e){}
@@ -399,7 +506,7 @@ document.getElementById('lkform').onclick=()=>{const fb=document.getElementById(
 document.getElementById('lksetform').onclick=()=>{let cur='';try{cur=localStorage.getItem('igcse_form_url')||''}catch(e){}const u=window.prompt('Paste the class Google Form / submission link (teacher only). Leave empty to remove.\n粘贴班级表单链接（仅老师操作），留空则删除：',cur);if(u===null)return;try{if(u&&u.trim())localStorage.setItem('igcse_form_url',u.trim());else localStorage.removeItem('igcse_form_url')}catch(e){}const fb=document.getElementById('lkfb');fb.textContent=u&&u.trim()?'Class form link saved on this device. 表单链接已保存':'Class form link removed. 表单链接已删除';fb.className='lk-fb good'};
 document.getElementById('lkdl').onclick=()=>{const name=(document.getElementById('lkname').value||'student').trim().replace(/\s+/g,'_')||'student';downloadBlob(resText(),'text/plain;charset=utf-8',LK_PFX.replace(/_$/,'')+'_lab_'+name+'.txt')};
 document.getElementById('lkcsv').onclick=()=>{const z=totals(),name=document.getElementById('lkname').value.trim(),cls=document.getElementById('lkclass').value.trim(),rows=[['Chapter','Section','Marks awarded','Marks available']];Object.keys(MARKS).forEach(s=>rows.push([LK_TITLE,s,MARKS[s].got,MARKS[s].max]));rows.push([LK_TITLE,'TOTAL',z.g,z.m],[LK_TITLE,'Percentage',z.pct+'%',''],['Student',name,cls,''],['Reflection',NOTES,'','']);const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');downloadBlob(csv,'text/csv;charset=utf-8',LK_PFX.replace(/_$/,'')+'_marks.csv')};
-document.getElementById('lkreset').onclick=()=>{if(!window.confirm('Reset ALL activities, quiz answers, marks and reflections for this chapter on this device?\n确定要清除本章的所有活动、测验答案、成绩和反思吗？此操作无法撤销。'))return;try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(LK_PFX)===0)keys.push(k)}if(typeof chapter!=='undefined'&&chapter&&chapter.num)keys.push('ebiolab.0610.v1.topic'+chapter.num);keys.forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+document.getElementById('lkreset').onclick=()=>{if(!window.confirm('Reset ALL activities, quiz answers, marks and reflections for this chapter on this device?\n确定要清除本章的所有活动、测验答案、成绩和反思吗？此操作无法撤销。'))return;window.__ebioResetting=true;try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(LK_PFX)===0)keys.push(k)}if(typeof chapter!=='undefined'&&chapter&&chapter.num)keys.push('ebiolab.0610.v1.topic'+chapter.num);keys.forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
 document.getElementById('lkprint').onclick=()=>{const name=document.getElementById('lkname').value.trim(),cls=document.getElementById('lkclass').value.trim(),z=totals(),rows=Object.keys(MARKS).map(s=>'<tr><td style="border:1px solid #ccc;padding:5px 10px">'+esc(s)+'</td><td style="border:1px solid #ccc;padding:5px 10px;text-align:center">'+MARKS[s].got+' / '+MARKS[s].max+'</td></tr>').join('');cert.innerHTML='<div style="border:3px double #0B2161;padding:36px;max-width:700px;margin:20px auto;font-family:Georgia,serif;text-align:center;color:#1A1A1A"><div style="font-size:12px;letter-spacing:3px;color:#667">CAMBRIDGE IGCSE BIOLOGY 0610 · VIRTUAL PRACTICAL</div><h1 style="margin:8px 0 2px;font-size:26px">Certificate of Completion 结业证书</h1><div style="font-size:14px;color:#667">'+esc(LK_TITLE)+'</div><p style="margin:18px 0">This certifies that <strong style="font-size:22px">'+esc(name||'____________')+'</strong>'+(cls?' of class <strong>'+esc(cls)+'</strong>':'')+'<br>completed this virtual practical on '+new Date().toLocaleDateString()+'.</p><div style="font-size:46px;font-weight:800;color:#0F766E;margin:6px 0">'+z.pct+'%</div><table style="border-collapse:collapse;margin:10px auto;font-size:13px"><tr><th style="border:1px solid #ccc;padding:5px 10px;background:#eee">Section</th><th style="border:1px solid #ccc;padding:5px 10px;background:#eee">Marks</th></tr>'+rows+'</table><pre style="text-align:left;white-space:pre-wrap;font:13px/1.4 Segoe UI,sans-serif">Reflection / 实验反思:\n'+esc(NOTES||'—')+'</pre><p style="margin-top:30px;font-size:13px">Teacher signature 老师签名: ______________________</p></div>';window.print()};
 })();
 /* chapter wiring — award marks from the activities above */

@@ -61,6 +61,12 @@ header:has(>.lab-home){display:flex;justify-content:space-between;align-items:ce
 .lab-home{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:2px solid #0B2161;border-radius:8px;background:#fff;color:#0B2161;font-family:"Segoe UI",Calibri,"PingFang SC",sans-serif;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
 .lab-home:hover{background:#F0FDFA}
 .lab-home:focus-visible{outline:3px solid #F59E0B;outline-offset:3px}
+@media(max-width:600px){
+.esbody{padding:14px 12px}
+.bench{height:640px}
+.bathwrap{left:50%!important;transform:translateX(-50%)}
+.pipette{display:none}
+}
 @media print{.lab-home{display:none!important}}
 </style></head>
 <body>
@@ -179,17 +185,18 @@ function tubeSVG(s,fillColor,fillH){
  <path d="M12 ${118-fillH} h32 v${fillH-8} a16 16 0 0 1 -32 0 z" fill="${fillColor}" style="transition:all .8s"/>
  <text x="28" y="145" font-size="13" text-anchor="middle" font-family="Segoe UI" font-weight="700" fill="#44403C">${s.id}</text></svg>`;
 }
-const tubes={};
+const tubes={},compactBench=bench.clientWidth<500;
 SAMPLES.forEach((s,i)=>{
  const t=document.createElement('div');t.className='tube';t.id='tube'+s.id;
- t.style.left=(24+i*66)+'px';t.style.top='24px';
+ t.style.left=(compactBench?8+i*56:24+i*66)+'px';t.style.top='24px';
  t.innerHTML=tubeSVG(s,s.liq,55);
  t.title=s.name;
  bench.appendChild(t);
  tubes[s.id]={el:t,s,fill:55,color:s.liq,stage:[],inBath:false,heated:false};
  t.onclick=()=>tubeClicked(s.id);
  const lb=document.createElement('div');
- lb.style.cssText=`position:absolute;left:${14+i*66}px;top:166px;width:74px;text-align:center;font-size:10.5px;font-family:Segoe UI;color:#57534E`;
+ const labelX=compactBench?i*56:14+i*66,labelW=compactBench?64:74;
+ lb.style.cssText=`position:absolute;left:${labelX}px;top:166px;width:${labelW}px;text-align:center;font-size:10.5px;font-family:Segoe UI;color:#57534E`;
  lb.textContent=s.desc;bench.appendChild(lb);
 });
 
@@ -207,9 +214,9 @@ function reagentSVG(r){
  return `<svg width="52" height="86" viewBox="0 0 52 90"><rect x="17" y="2" width="18" height="12" rx="3" fill="#44403C"/><path d="M14 14 h24 l5 16 v44 a9 9 0 0 1 -9 9 h-16 a9 9 0 0 1 -9 -9 v-44 z" fill="#F5F5F4" stroke="#44403C" stroke-width="1.8"/><rect x="12" y="40" width="28" height="34" rx="5" fill="${r.liqCol}"/></svg><div style="font-size:10.5px;font-family:Segoe UI;max-width:84px">${r.label}</div>`;
 }
 let picked=null;
-REAGENTS.forEach(r=>{
+REAGENTS.forEach((r,i)=>{
  const el=document.createElement('div');el.className='reagent';el.id='rg-'+r.id;
- el.style.left=r.x+'px';el.style.top=r.y+'px';
+ el.style.left=(compactBench?12+(i%3)*98:r.x)+'px';el.style.top=(compactBench?330+Math.floor(i/3)*150:r.y)+'px';
  el.innerHTML=reagentSVG(r);
  bench.appendChild(el);
  el.onclick=()=>{
@@ -219,7 +226,7 @@ REAGENTS.forEach(r=>{
  };
 });
 /* pipette decoration */
-const pip=document.createElement('div');
+const pip=document.createElement('div');pip.className='pipette';
 pip.style.cssText='position:absolute;left:395px;top:430px;font-size:11px;font-family:Segoe UI;color:#57534E;text-align:center';
 pip.innerHTML='<svg width="30" height="86" viewBox="0 0 30 90"><path d="M13 4 h4 v40 l6 30 a8 8 0 0 1 -16 0 l6 -30 z" fill="rgba(219,234,254,.7)" stroke="#64748B" stroke-width="1.6"/></svg>measuring<br>pipette';
 bench.appendChild(pip);
@@ -327,15 +334,17 @@ Object.values(tubes).forEach(t=>{
   el.onpointermove=ev=>{el.style.left=(ev.clientX-ox)+'px';el.style.top=(ev.clientY-oy)+'px'};
   el.onpointerup=ev=>{
    el.onpointermove=null;el.onpointerup=null;
-   const x=ev.clientX-br.left,y=ev.clientY-br.top;
-   if(x>330&&x<520&&y>170&&y<300){startHeating(t)}
+   const x=ev.clientX-br.left,y=ev.clientY-br.top,bathRect=document.getElementById('bath').getBoundingClientRect();
+   const inBath=x>bathRect.left-br.left&&x<bathRect.right-br.left&&y>bathRect.top-br.top&&y<bathRect.bottom-br.top;
+   if(inBath){startHeating(t)}
    else{el.style.left=t.homeX+'px';el.style.top=t.homeY+'px';el.style.zIndex=1;say('Not in the bath — drag the tube into the blue water bath.');}
   };
  };
 });
 function startHeating(t){
  t.inBath=true;
- t.el.style.left=(368+Math.random()*50)+'px';t.el.style.top='212px';
+ const bath=document.getElementById('bath');
+ t.el.style.left=(bath.offsetLeft+bath.offsetWidth/2-26)+'px';t.el.style.top=(bath.offsetTop+20)+'px';
  say('Heating tube '+t.s.id+' at 80 °C… (fast-forward 2 minutes)');
  setTimeout(()=>{
   t.heated=true;t.inBath=false;
@@ -407,8 +416,16 @@ st.textContent='.lk-es{background:#fff;border-left:3px solid var(--acc,var(--pin
 document.head.appendChild(st);
 const MARKS={},ANS={};let NOTES='';
 try{const s=JSON.parse(localStorage.getItem(LK_PFX+'state')||'{}');if(s.marks)Object.assign(MARKS,s.marks);if(s.ans)Object.assign(ANS,s.ans);if(typeof s.notes==='string')NOTES=s.notes}catch(e){}
-function save(){try{localStorage.setItem(LK_PFX+'state',JSON.stringify({marks:MARKS,ans:ANS,notes:NOTES}))}catch(e){}}
+function save(){if(window.__ebioResetting)return;try{localStorage.setItem(LK_PFX+'state',JSON.stringify({marks:MARKS,ans:ANS,notes:NOTES}))}catch(e){}}
 window.award=function(sec,got,max){const m=MARKS[sec]||(MARKS[sec]={got:0,max:max});m.got=Math.max(m.got,got);m.max=max;renderResults();save()};
+window.clearUnknownMarks=function(){
+ delete MARKS['Running the four food tests on the unknown'];
+ delete MARKS['Identifying the unknown food'];
+ document.querySelectorAll('#logbook div').forEach(d=>{if((d.textContent||'').includes('tube U'))d.remove()});
+ ['u-starch','u-sugar','u-protein','u-fat'].forEach(id=>{const box=document.getElementById(id);if(box)box.checked=false});
+ const fb=document.getElementById('unkFb');if(fb){fb.textContent='';fb.className='fb'}
+ save();renderResults();
+};
 let QUIZ=null;
 try{QUIZ=JSON.parse(localStorage.getItem(LK_PFX+'quiz')||'null')}catch(e){}
 if(!QUIZ||!QUIZ.length||QUIZ.length!==LK_QUIZ.length){
@@ -443,7 +460,7 @@ document.getElementById('lkform').onclick=()=>{const fb=document.getElementById(
 document.getElementById('lksetform').onclick=()=>{let cur='';try{cur=localStorage.getItem('igcse_form_url')||''}catch(e){}const u=window.prompt('Paste the class Google Form / submission link (teacher only). Leave empty to remove.\n粘贴班级表单链接（仅老师操作），留空则删除：',cur);if(u===null)return;try{if(u&&u.trim())localStorage.setItem('igcse_form_url',u.trim());else localStorage.removeItem('igcse_form_url')}catch(e){}const fb=document.getElementById('lkfb');fb.textContent=u&&u.trim()?'Class form link saved on this device. 表单链接已保存':'Class form link removed. 表单链接已删除';fb.className='lk-fb good'};
 document.getElementById('lkdl').onclick=()=>{const name=(document.getElementById('lkname').value||'student').trim().replace(/\s+/g,'_')||'student';downloadBlob(resText(),'text/plain;charset=utf-8',LK_PFX.replace(/_$/,'')+'_lab_'+name+'.txt')};
 document.getElementById('lkcsv').onclick=()=>{const z=totals(),name=document.getElementById('lkname').value.trim(),cls=document.getElementById('lkclass').value.trim(),rows=[['Chapter','Section','Marks awarded','Marks available']];Object.keys(MARKS).forEach(s=>rows.push([LK_TITLE,s,MARKS[s].got,MARKS[s].max]));rows.push([LK_TITLE,'TOTAL',z.g,z.m],[LK_TITLE,'Percentage',z.pct+'%',''],['Student',name,cls,''],['Reflection',NOTES,'','']);const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');downloadBlob(csv,'text/csv;charset=utf-8',LK_PFX.replace(/_$/,'')+'_marks.csv')};
-document.getElementById('lkreset').onclick=()=>{if(!window.confirm('Reset ALL activities, quiz answers, marks and reflections for this chapter on this device?\n确定要清除本章的所有活动、测验答案、成绩和反思吗？此操作无法撤销。'))return;try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(LK_PFX)===0)keys.push(k)}if(typeof chapter!=='undefined'&&chapter&&chapter.num)keys.push('ebiolab.0610.v1.topic'+chapter.num);keys.forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+document.getElementById('lkreset').onclick=()=>{if(!window.confirm('Reset ALL activities, quiz answers, marks and reflections for this chapter on this device?\n确定要清除本章的所有活动、测验答案、成绩和反思吗？此操作无法撤销。'))return;window.__ebioResetting=true;try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(LK_PFX)===0)keys.push(k)}if(typeof chapter!=='undefined'&&chapter&&chapter.num)keys.push('ebiolab.0610.v1.topic'+chapter.num);keys.forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
 document.getElementById('lkprint').onclick=()=>{const name=document.getElementById('lkname').value.trim(),cls=document.getElementById('lkclass').value.trim(),z=totals(),rows=Object.keys(MARKS).map(s=>'<tr><td style="border:1px solid #ccc;padding:5px 10px">'+esc(s)+'</td><td style="border:1px solid #ccc;padding:5px 10px;text-align:center">'+MARKS[s].got+' / '+MARKS[s].max+'</td></tr>').join('');cert.innerHTML='<div style="border:3px double #0B2161;padding:36px;max-width:700px;margin:20px auto;font-family:Georgia,serif;text-align:center;color:#1A1A1A"><div style="font-size:12px;letter-spacing:3px;color:#667">CAMBRIDGE IGCSE BIOLOGY 0610 · VIRTUAL PRACTICAL</div><h1 style="margin:8px 0 2px;font-size:26px">Certificate of Completion 结业证书</h1><div style="font-size:14px;color:#667">'+esc(LK_TITLE)+'</div><p style="margin:18px 0">This certifies that <strong style="font-size:22px">'+esc(name||'____________')+'</strong>'+(cls?' of class <strong>'+esc(cls)+'</strong>':'')+'<br>completed this virtual practical on '+new Date().toLocaleDateString()+'.</p><div style="font-size:46px;font-weight:800;color:#0F766E;margin:6px 0">'+z.pct+'%</div><table style="border-collapse:collapse;margin:10px auto;font-size:13px"><tr><th style="border:1px solid #ccc;padding:5px 10px;background:#eee">Section</th><th style="border:1px solid #ccc;padding:5px 10px;background:#eee">Marks</th></tr>'+rows+'</table><pre style="text-align:left;white-space:pre-wrap;font:13px/1.4 Segoe UI,sans-serif">Reflection / 实验反思:\n'+esc(NOTES||'—')+'</pre><p style="margin-top:30px;font-size:13px">Teacher signature 老师签名: ______________________</p></div>';window.print()};
 })();
 /* chapter wiring — award marks from the activities above */
