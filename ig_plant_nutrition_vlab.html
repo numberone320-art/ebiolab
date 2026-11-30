@@ -731,6 +731,19 @@ if(card&&typeof resText==='function'){
   window.print();
  };
 }
+
+/* New-framework features: saved reflection, marks CSV and reliable whole-lab reset. */
+const NPFX='pn6_';
+const noteWrap=document.createElement('div');noteWrap.style.cssText='margin-top:12px;width:100%';
+noteWrap.innerHTML='<label for="enhnotes" style="display:block;font-weight:700;margin:6px 0">Reflection / lab notebook 实验反思</label><textarea id="enhnotes" rows="3" style="width:100%;padding:9px;border:1px solid #bbb;border-radius:8px;resize:vertical" placeholder="What did your results show? What would you improve? 用数据写出结论，并说明一个改进方法。"></textarea>';
+card.appendChild(noteWrap);const noteBox=document.getElementById('enhnotes');
+try{noteBox.value=localStorage.getItem(NPFX+'reflection')||''}catch(e){}
+noteBox.oninput=()=>{try{localStorage.setItem(NPFX+'reflection',noteBox.value)}catch(e){}};
+const baseResText=resText;resText=function(){const r=baseResText();r.txt+='\n\nReflection / 实验反思:\n'+(noteBox.value.trim()||'—')+'\n';return r};
+const featureRow=(document.getElementById('enhprint')||{}).parentNode||card;featureRow.insertAdjacentHTML('beforeend','<button class="btn o" id="enhcsv">Download marks (.csv) 成绩CSV</button><button class="btn o" id="enhreset" style="color:#B91C1C;border-color:#B91C1C">🗑 Reset progress 重置全部进度</button>');
+document.getElementById('enhcsv').onclick=()=>{const r=resText(),rows=[['Section','Marks awarded','Marks available','Finished']];Object.entries(NAMES).forEach(([k,n])=>{const v=S[k]||{got:0,max:0};rows.push([n,v.got,v.max,v.done?'yes':'no'])});rows.push(['TOTAL',r.g,r.m,''],['Percentage',(r.m?Math.round(r.g/r.m*100):0)+'%','',''],['Reflection',noteBox.value,'','']);const csv='\ufeff'+rows.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download=NPFX.replace(/_$/,'')+'_marks.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)};
+document.getElementById('enhreset').onclick=()=>{if(!window.confirm('Reset ALL activities, quiz answers, marks and reflections for this chapter on this device?\n确定要清除本章的所有活动、测验答案、成绩和反思吗？此操作无法撤销。'))return;try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(NPFX)===0)keys.push(k)}keys.forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+
 /* shuffle question order (options were already shuffled by mcq) */
 const qc=document.getElementById('quiz');
 if(qc&&qc.children.length>1){
